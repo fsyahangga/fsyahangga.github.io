@@ -2317,4 +2317,9 @@ section h2::before {
     min-height: 100vh;
     padding-bottom: 3rem;
   }
+
+  /* Hilangkan ruang kosong saat AdSense tidak menampilkan iklan */
+  ins.adsbygoogle[data-ad-status="unfilled"] {
+    display: none !important;
+  }
 }
