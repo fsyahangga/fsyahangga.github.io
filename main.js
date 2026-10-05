@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initQrPopupClose();
   initSidebarExtras();
   initFooterYear();
+  initQrBoxVisibility();
 });
 
 window.addEventListener('scroll', () => {
@@ -603,4 +604,17 @@ function initSidebarExtras() {
 function initFooterYear() {
   const el = document.getElementById("footerYear");
   if (el) el.textContent = new Date().getFullYear();
+}
+
+// QR melayang hanya tampil setelah melewati hero (hero sudah punya QR sendiri)
+function initQrBoxVisibility() {
+  const box = document.querySelector(".qr-code-box");
+  const hero = document.getElementById("home");
+  if (!box || !hero || !("IntersectionObserver" in window)) return;
+  box.classList.add("in-hero");
+  new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      box.classList.toggle("in-hero", entry.isIntersecting && entry.intersectionRatio >= 0.35);
+    });
+  }, { threshold: 0.35 }).observe(hero);
 }
