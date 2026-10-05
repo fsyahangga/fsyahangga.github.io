@@ -19,14 +19,23 @@ document.addEventListener("DOMContentLoaded", () => {
   observeGearIcon();
   getPopUpQR();
   observeLogoWrapper();
+  // --- tambahan (fix & polish) ---
+  initAdSlot();
+  initScrollProgress();
+  initQrPopupClose();
+  initSidebarExtras();
+  initFooterYear();
 });
 
 window.addEventListener('scroll', () => {
   const nav = document.querySelector('nav');
+  if (!nav) return;
   if (window.scrollY > 10) {
     nav.style.background = 'rgba(30, 41, 59, 0.9)';
+    nav.classList.add('scrolled');
   } else {
     nav.style.background = 'rgba(30, 41, 59, 0.6)';
+    nav.classList.remove('scrolled');
   }
 });
 window.addEventListener("resize", () => {
@@ -230,8 +239,14 @@ function initTestimonialSlider() {
   });
 
   
-  // Auto slide
-  setInterval(goNext, 5000);
+  // Auto slide (berhenti sementara saat kursor di atas carousel)
+  let paused = false;
+  const carousel = document.querySelector(".testimonial-carousel");
+  if (carousel) {
+    carousel.addEventListener("mouseenter", () => (paused = true));
+    carousel.addEventListener("mouseleave", () => (paused = false));
+  }
+  setInterval(() => { if (!paused) goNext(); }, 5000);
 
   updateCarousel();
 }
@@ -399,9 +414,18 @@ function initDotsCanvas() {
   const canvas = document.getElementById('dots-canvas');
   const ctx = canvas.getContext('2d');
 
+  // Dulu canvas dibuat setinggi seluruh halaman (bisa >9000px) lalu diperkecil
+  // ke 100vh oleh CSS -> berat di-render tiap frame. Sekarang canvas seukuran
+  // layar, dan posisi dots diskalakan dengan rasio yang sama sehingga
+  // tampilannya identik dengan sebelumnya.
+  let virtualHeight = document.body.scrollHeight;
+  let scaleY = 1;
+
   function resizeCanvas() {
+    virtualHeight = Math.max(document.body.scrollHeight, window.innerHeight);
     canvas.width = window.innerWidth;
-    canvas.height = document.body.scrollHeight;
+    canvas.height = window.innerHeight;
+    scaleY = canvas.height / virtualHeight;
   }
 
   resizeCanvas();
@@ -412,7 +436,7 @@ function initDotsCanvas() {
   // Buat dots dengan warna gradasi hijau acak
   const dots = Array.from({ length: totalDots }, () => ({
     x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
+    y: Math.random() * virtualHeight,
     r: Math.random() * 1.2 + 0.4,
     speedY: Math.random() * 0.3 + 0.1,
     alpha: Math.random() * 0.5 + 0.3,
@@ -449,12 +473,18 @@ function initDotsCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     dots.forEach(dot => {
       dot.y += dot.speedY;
-      if (dot.y > canvas.height) dot.y = 0;
+      if (dot.y > virtualHeight) dot.y = 0;
       dot.alpha = 0.4 + 0.3 * Math.sin(dot.phase += 0.01);
 
       const size = dot.r * 10;
       ctx.globalAlpha = dot.alpha;
-      ctx.drawImage(dot.glowCanvas, dot.x - size / 2, dot.y - size / 2, size, size);
+      ctx.drawImage(
+        dot.glowCanvas,
+        dot.x - size / 2,
+        (dot.y - size / 2) * scaleY,
+        size,
+        size * scaleY
+      );
     });
     ctx.globalAlpha = 1;
     requestAnimationFrame(draw);
@@ -465,3 +495,112 @@ function initDotsCanvas() {
 
 
 
+
+
+/* =====================================================================
+   FIXES & POLISH (Okt 2026)
+   ===================================================================== */
+
+// AdSense: sembunyikan slot jika iklan tidak terisi / diblokir,
+// sehingga tidak pernah ada area kosong.
+function initAdSlot() {
+  const slot = document.getElementById("adSlot");
+  if (!slot) return;
+  const ins = slot.querySelector("ins.adsbygoogle");
+  if (!ins) {
+    slot.classList.add("is-empty");
+    return;
+  }
+
+  const applyStatus = () => {
+    const status = ins.getAttribute("data-ad-status");
+    if (status === "filled") slot.classList.remove("is-empty");
+    if (status === "unfilled") slot.classList.add("is-empty");
+  };
+
+  applyStatus();
+  new MutationObserver(applyStatus).observe(ins, {
+    attributes: true,
+    attributeFilter: ["data-ad-status"]
+  });
+
+  // Ad-blocker / script gagal dimuat / akun belum disetujui:
+  // jika setelah 6 detik iklan belum "filled", slot disembunyikan.
+  setTimeout(() => {
+    if (ins.getAttribute("data-ad-status") !== "filled") {
+      slot.classList.add("is-empty");
+    }
+  }, 6000);
+}
+
+// Progress bar tipis di paling atas saat scroll
+function initScrollProgress() {
+  const bar = document.getElementById("scrollProgressBar");
+  if (!bar) return;
+  let ticking = false;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+    bar.style.transform = `scaleX(${ratio})`;
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+  update();
+}
+
+// QR popup: bisa ditutup dengan klik di luar kotak atau tombol Esc
+function initQrPopupClose() {
+  const overlay = document.getElementById("qrPopup");
+  if (!overlay) return;
+  const close = () => (overlay.style.display = "none");
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  const closeBtn = overlay.querySelector(".qr-popup-close");
+  if (closeBtn) {
+    closeBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); }
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+}
+
+// Sidebar: bisa dibuka lewat keyboard, tertutup saat klik di luar / Esc
+function initSidebarExtras() {
+  const btn = document.getElementById("menu-btn");
+  const sidebar = document.getElementById("sidebar");
+  if (!btn || !sidebar) return;
+
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      sidebar.classList.toggle("show");
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (
+      sidebar.classList.contains("show") &&
+      !sidebar.contains(e.target) &&
+      !btn.contains(e.target)
+    ) {
+      sidebar.classList.remove("show");
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") sidebar.classList.remove("show");
+  });
+}
+
+// Tahun di footer selalu terbaru
+function initFooterYear() {
+  const el = document.getElementById("footerYear");
+  if (el) el.textContent = new Date().getFullYear();
+}
