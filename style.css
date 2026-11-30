@@ -659,6 +659,8 @@ button { font: inherit; color: inherit; }
    CONTACT
    ===================================================================== */
 .contact .sec-bg { height: 100%; background-position: 70% 50%; }
+/* jumping to #contact should land with the card just under the header */
+.section.contact { padding-top: clamp(28px, 3.5vw, 48px); }
 .contact .sec-bg::after {
   background:
     linear-gradient(90deg, rgba(11, 18, 32, .8) 0%, rgba(11, 18, 32, .45) 50%, rgba(11, 18, 32, .3) 100%),
