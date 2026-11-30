@@ -1,74 +1,39 @@
 # fsyahangga.github.io
 
-# Angga Firmansyah — ERP Technical Consultant Portfolio
+Portfolio of **Angga Firmansyah** — ERP Solution Architect & AI Integration Consultant.
+Live: [fsyahangga.web.id](https://fsyahangga.web.id/)
 
-🚀 **Welcome to my personal portfolio website**, built to showcase my professional journey, skills, and ERP transformation projects.  
-🔗 Visit Live Site: [fsyahangga.github.io](https://fsyahangga.github.io/)
+Enterprise Systems · Business Process · Integration · AI Automation
+ERP platforms: Microsoft Dynamics 365 Finance & Operations, Dynamics 365 Business Central, Dynamics AX, Odoo, Epicor.
 
----
+## Stack
 
-## 👨‍💼 About Me
+Static site, no build step, hosted on GitHub Pages (custom domain via `CNAME`).
 
-I'm **Angga Firmansyah**, an **ERP Technical Consultant** with over **8 years of experience** in implementing, customizing, and integrating various ERP platforms such as:
+- `index.html` — all content and sections
+- `style.css` — design tokens, layout, responsive rules, reduced-motion handling
+- `main.js` — navigation, scroll spy, lazy section backgrounds, hero dashboard, architecture layers, AI workflow
+- [GSAP 3.12.5 + ScrollTrigger](https://gsap.com/) from cdnjs for scroll-linked animation (the page stays fully usable if it fails to load)
+- `assets/backgrounds/` — section background images (WebP, 1920×600)
 
-- Microsoft Dynamics AX 2012
-- Dynamics 365 Business Central (Cloud & On-Premise)
-- Odoo
-- SAP Business ByDesign
-- Epicor ERP
+## Sections
 
-My focus is on:
-- Streamlining business processes through automation
-- Building scalable ERP extensions
-- Enabling remote-ready systems and agile collaboration
+Hero / About · Solution Architecture (5 layers) · Core Expertise + ERP ecosystem · AI Integration workflow · Selected Projects · Professional Journey · Contact · Footer
 
----
-
-## 🧩 What's Inside?
-
-| Section         | Description |
-|----------------|-------------|
-| **Hero Banner** | Introduction with hero image and CTA |
-| **About Me**    | Summary of experience, philosophy & values |
-| **Projects**    | Featured ERP implementations & customizations |
-| **Skills**      | Technical stack & expertise by platform |
-| **Experience**  | Timeline of work history & ERP roles |
-| **Contact**     | Direct links to connect via WhatsApp, LinkedIn, Email |
-
----
-
-## 🛠️ Tech Stack
-
-This site is built using:
-
-- HTML5 + CSS3
-- Responsive Design
-- Intersection Observer for animations
-- GitHub Pages for static hosting
-
----
-
-## 📷 Preview
-
-![Portfolio Preview](https://raw.githubusercontent.com/fsyahangga/fsyahangga.github.io/main/assets/preview.png)
-
----
-
-## 📬 Contact
-
-If you'd like to collaborate, consult, or just connect — I'm available!
-
-- 🌐 [LinkedIn](https://www.linkedin.com/in/fsyahangga)
-- 📧 Email: firmansyah.angga@gmail.com
-- 📞 WhatsApp: [Click to Chat](https://wa.me/628123456789)
-
----
-
-## 📌 Run Locally
-
-To clone and run this project locally:
+## Run locally
 
 ```bash
-git clone https://github.com/fsyahangga/fsyahangga.github.io.git
-cd fsyahangga.github.io
-open index.html
+python -m http.server 5520
+# open http://localhost:5520
+```
+
+## Deploy
+
+Push to `main`; GitHub Pages serves the repository root.
+
+## Contact
+
+- Email: firmansyah.angga@gmail.com
+- LinkedIn: https://www.linkedin.com/in/angga-firmansyah
+- GitHub: https://github.com/fsyahangga
+- WhatsApp: https://wa.me/6285707726256
