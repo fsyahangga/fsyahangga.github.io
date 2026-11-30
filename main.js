@@ -25,6 +25,8 @@
     initSpotlight();
     initClickRipple();
     initCopyEmail();
+    initBrand();
+    initProjectMotion();
     initBgParallax();
     initArchitecture();
     initWorkflow();
@@ -700,6 +702,60 @@
         btn.querySelector("span").textContent = "Copy email address";
         btn.querySelector("use").setAttribute("href", "#i-copy");
       }, 2200);
+    });
+  }
+
+  // Header logo types itself in like code: <fsyahangga./>
+  function initBrand() {
+    const brand = document.querySelector(".site-header .brand");
+    if (!brand) return;
+    const name = brand.querySelector(".b-name");
+    if (reduceMotion) return;
+    const full = name.textContent;
+    name.textContent = "";
+    brand.classList.add("is-typing");
+    let i = 0;
+    const step = () => {
+      i += 1;
+      name.textContent = full.slice(0, i);
+      if (i < full.length) {
+        setTimeout(step, 70 + Math.random() * 50);
+      } else {
+        brand.classList.remove("is-typing");
+        brand.classList.add("is-typed");
+      }
+    };
+    setTimeout(step, 500);
+  }
+
+  // Projects: cursor tilt + staggered entrance of logo, number and tags.
+  function initProjectMotion() {
+    const cards = document.querySelectorAll(".proj");
+    if (!cards.length || reduceMotion) return;
+    if (finePointer) {
+      cards.forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.setProperty("--tx", `${(px * 7).toFixed(2)}deg`);
+          card.style.setProperty("--ty", `${(-py * 7).toFixed(2)}deg`);
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--tx", "0deg");
+          card.style.setProperty("--ty", "0deg");
+        });
+      });
+    }
+    whenGsap(() => {
+      cards.forEach((card) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: "top 88%", once: true }, delay: 0.25 });
+        tl.from(card.querySelector(".proj-num"), { y: 24, autoAlpha: 0, duration: 0.7, ease: "power3.out" })
+          .from(card.querySelector(".proj-logo"), { y: 18, autoAlpha: 0, scale: 0.85, duration: 0.6, ease: "back.out(1.8)" }, "-=0.45")
+          .from(card.querySelector(".proj-badge"), { scale: 0, autoAlpha: 0, duration: 0.5, ease: "back.out(2)" }, "-=0.4")
+          .from(card.querySelectorAll(".proj-body h3, .proj-body > p"), { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.08 }, "-=0.3")
+          .from(card.querySelectorAll(".tags li"), { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.06 }, "-=0.25");
+      });
     });
   }
 

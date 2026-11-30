@@ -46,9 +46,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/backgrounds/01-hero-about.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=20261130-6" />
+  <link rel="stylesheet" href="style.css?v=20261130-8" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
   <link rel="apple-touch-icon" href="assets/favicon-192x192.png">
@@ -144,7 +144,7 @@
   <!-- ============ NAVIGATION ============ -->
   <header class="site-header" id="siteHeader">
     <nav class="nav container" aria-label="Primary">
-      <a class="brand" href="#about" aria-label="fsyahangga — back to top">fsyahangga<span>.</span></a>
+      <a class="brand" href="#about" aria-label="fsyahangga — back to top"><span class="b-lt" aria-hidden="true">&lt;</span><span class="b-name" aria-hidden="true">fsyahangga</span><span class="b-dot" aria-hidden="true">.</span><span class="b-caret" aria-hidden="true"></span><span class="b-close" aria-hidden="true"><span class="b-slash">/</span>&gt;</span></a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
         <svg class="ico ico-open" aria-hidden="true"><use href="#i-menu"/></svg>
         <svg class="ico ico-close" aria-hidden="true"><use href="#i-close"/></svg>
@@ -493,9 +493,10 @@
       <div class="proj-grid">
         <article class="proj reveal">
           <div class="proj-media">
+            <span class="proj-num" aria-hidden="true">01</span>
             <img class="proj-photo" src="assets/backgrounds/01-hero-about.webp" alt="" loading="lazy" style="object-position: 88% 60%">
             <span class="proj-logo"><img src="assets/ext/WABi-Constructions-JPG-01-1-6add96a7.jpg" alt="Wabi Systems logo" loading="lazy"></span>
-            <span class="proj-badge"><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg></span>
+            <span class="proj-badge"><span class="ripple badge-ripple" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg></span>
           </div>
           <div class="proj-body">
             <p class="proj-kicker">ERP Implementation <span aria-hidden="true">·</span> <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Fremantle, Australia</p>
@@ -515,9 +516,10 @@
 
         <article class="proj reveal">
           <div class="proj-media">
+            <span class="proj-num" aria-hidden="true">02</span>
             <img class="proj-photo" src="assets/backgrounds/04-projects.webp" alt="" loading="lazy" style="object-position: 72% 55%">
-            <span class="proj-logo"><img src="assets/ext/pt-pelabuhan-indonesia-iii-persero-logo--7a20d94a.png" alt="Pelindo — Terminal Petikemas Surabaya logo" loading="lazy"></span>
-            <span class="proj-badge"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <span class="proj-logo proj-logo--tps"><img src="assets/ext/4GCaRptexpBJ6oirlToL7OVJv21lHZl3hFBu6Q10-8a0bf045.png" alt="Pelindo — Terminal Petikemas Surabaya logo" loading="lazy"></span>
+            <span class="proj-badge"><span class="ripple badge-ripple" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg></span>
           </div>
           <div class="proj-body">
             <p class="proj-kicker">Employee Self Service <span aria-hidden="true">·</span> <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Surabaya, Indonesia</p>
@@ -537,9 +539,10 @@
 
         <article class="proj reveal">
           <div class="proj-media">
+            <span class="proj-num" aria-hidden="true">03</span>
             <img class="proj-photo" src="assets/backgrounds/02-architecture.webp" alt="" loading="lazy" style="object-position: 80% 40%">
             <span class="proj-logo"><img src="assets/ext/Logo-J99-Corp-Primary-13e2c75b.webp" alt="J99 Corp logo" loading="lazy"></span>
-            <span class="proj-badge"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+            <span class="proj-badge"><span class="ripple badge-ripple" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg></span>
           </div>
           <div class="proj-body">
             <p class="proj-kicker">ERP Database Migration <span aria-hidden="true">·</span> <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Malang, Indonesia</p>
@@ -733,7 +736,7 @@
     <div class="sec-bg sec-bg--08" aria-hidden="true"></div>
     <div class="container footer-grid">
       <div>
-        <a class="brand" href="#about">fsyahangga<span>.</span></a>
+        <a class="brand" href="#about" aria-label="fsyahangga — back to top"><span class="b-lt" aria-hidden="true">&lt;</span><span class="b-name" aria-hidden="true">fsyahangga</span><span class="b-dot" aria-hidden="true">.</span><span class="b-caret" aria-hidden="true"></span><span class="b-close" aria-hidden="true"><span class="b-slash">/</span>&gt;</span></a>
         <p class="footer-role">ERP Solution Architect &amp; AI Integration Consultant</p>
         <p class="footer-loc"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Surabaya, Indonesia · working remotely worldwide</p>
       </div>
@@ -762,6 +765,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="main.js?v=20261130-5" defer></script>
+  <script src="main.js?v=20261130-8" defer></script>
 </body>
 </html>
