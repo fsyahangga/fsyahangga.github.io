@@ -580,10 +580,9 @@
       const hero = document.querySelector(".hero");
       const words = splitWords(hero.querySelector(".hero-title"));
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".hero .badge", { y: 16, autoAlpha: 0, duration: 0.6 })
+      tl.from(".hero-intro", { y: 16, autoAlpha: 0, duration: 0.6 })
         .from(words, { yPercent: 110, duration: 0.9, stagger: 0.07 }, "-=0.3")
-        .from(".hero-id", { x: -24, autoAlpha: 0, duration: 0.7 }, "-=0.5")
-        .from(".hero-lead, .hero-cta .btn, .hero-tags li", { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, "-=0.45")
+        .from(".hero-lead, .hero-cta .btn, .hero-facts > div, .hero-focus", { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, "-=0.45")
         .from(".hero-visual .monitor", { "--pop": 0.9, autoAlpha: 0, duration: 1.1 }, 0.2)
         .from(".hero-visual .tile", { "--pop": 0.4, autoAlpha: 0, duration: 0.7, stagger: 0.12, ease: "back.out(1.8)" }, 0.7)
         .from(".hero .scene-ripple", { autoAlpha: 0, duration: 1.2 }, 0.9);

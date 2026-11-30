@@ -48,7 +48,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/backgrounds/01-hero-about.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=20261130-4" />
+  <link rel="stylesheet" href="style.css?v=20261130-5" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
   <link rel="apple-touch-icon" href="assets/favicon-192x192.png">
@@ -173,23 +173,25 @@
     <div class="sec-bg sec-bg--01" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Available for enterprise solutions &amp; consulting</p>
-        <h1 id="hero-title" class="hero-title">Architecting Intelligent <span class="accent">Enterprise Systems.</span></h1>
-        <div class="hero-id">
-          <p class="hero-name">Angga Firmansyah</p>
-          <p class="hero-role">ERP Solution Architect &amp; AI Integration Consultant</p>
+        <div class="hero-intro">
+          <img class="hero-avatar" src="assets/profil-1.png" alt="Portrait of Angga Firmansyah" width="60" height="60" fetchpriority="high">
+          <div>
+            <p class="hero-name">Angga Firmansyah</p>
+            <p class="hero-role">ERP Solution Architect &amp; AI Integration Consultant</p>
+          </div>
         </div>
+        <h1 id="hero-title" class="hero-title">Architecting Intelligent <span class="accent">Enterprise Systems.</span></h1>
         <p class="hero-lead">I design enterprise solutions, integrate complex business systems, strengthen security, and transform business processes through ERP and AI automation.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="#contact"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Let's work together <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost btn-lg" href="#projects"><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg>Explore my projects</a>
+          <a class="btn btn-primary btn-lg" href="#contact">Let's work together <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#projects">Explore my projects</a>
         </div>
-        <ul class="hero-tags" aria-label="Focus areas">
-          <li><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg>Enterprise Systems</li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-process"/></svg>Business Process</li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-infinity"/></svg>Integration</li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-ai"/></svg>AI Automation</li>
-        </ul>
+        <dl class="hero-facts">
+          <div><dt>10+ years</dt><dd>ERP implementation &amp; integration</dd></div>
+          <div><dt>5 ERP platforms</dt><dd>F&amp;O, Business Central, AX, Odoo, Epicor</dd></div>
+          <div><dt><span class="status-dot" aria-hidden="true"></span>Available</dt><dd>Surabaya-based, working remotely</dd></div>
+        </dl>
+        <p class="hero-focus">Enterprise Systems · Business Process · Integration · AI Automation</p>
       </div>
 
       <!-- Hero scene: 3D ERP dashboard on a monitor with connected modules -->
@@ -250,10 +252,10 @@
           <button class="tile" type="button" style="--x:84%;--y:7%;--d:-1.8s" data-anchor="top" data-at="0.78" data-tip="Cloud — cloud and on-premise ERP deployments, including migrations.">
             <svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg><span>Cloud</span>
           </button>
-          <button class="tile" type="button" style="--x:91%;--y:50%;--d:-3.1s" data-anchor="right" data-at="0.55" data-tip="API Integration — REST APIs and web services connecting ERP with external systems.">
+          <button class="tile" type="button" style="--x:93%;--y:55%;--d:-3.1s" data-anchor="right" data-at="0.55" data-tip="API Integration — REST APIs and web services connecting ERP with external systems.">
             <svg class="ico" aria-hidden="true"><use href="#i-code"/></svg><span>API Integration</span>
           </button>
-          <button class="tile tile--ai" type="button" style="--x:9%;--y:76%;--d:-1.1s" data-anchor="left" data-at="0.7" data-tip="AI Automation — AI services that classify, summarize and assist decisions inside business processes.">
+          <button class="tile tile--ai" type="button" style="--x:8%;--y:80%;--d:-1.1s" data-anchor="left" data-at="0.7" data-tip="AI Automation — AI services that classify, summarize and assist decisions inside business processes.">
             <svg class="ico" aria-hidden="true"><use href="#i-ai"/></svg><span>AI Automation</span>
           </button>
           <div class="scene-tip" id="sceneTip" role="status" aria-live="polite"></div>
@@ -760,6 +762,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="main.js?v=20261130-4" defer></script>
+  <script src="main.js?v=20261130-5" defer></script>
 </body>
 </html>
