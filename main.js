@@ -27,9 +27,13 @@
     initCopyEmail();
     initBrand();
     initProjectMotion();
+    initParallax();
     initBgParallax();
     initArchitecture();
     initWorkflow();
+    initPlatforms();
+    initTimeline();
+    initOffscreenPause();
     initProjects();
     initClientMarquee();
     initAdSlot();
@@ -219,6 +223,18 @@
         dot.setAttribute("cx", A.x); dot.setAttribute("cy", A.y); dot.setAttribute("r", 3.2);
         dot.setAttribute("class", "node");
         svg.append(ring, dot);
+        if (!reduceMotion) {
+          // integration pulse radiating from where each module plugs into the dashboard
+          [["r", "6;16"], ["opacity", "0.9;0"]].forEach(([attr, values]) => {
+            const a = document.createElementNS(NS, "animate");
+            a.setAttribute("attributeName", attr);
+            a.setAttribute("values", values);
+            a.setAttribute("dur", "2.6s");
+            a.setAttribute("begin", `${1.2 + i * 0.65}s`);
+            a.setAttribute("repeatCount", "indefinite");
+            ring.appendChild(a);
+          });
+        }
 
         const len = p.getTotalLength();
         p.style.strokeDasharray = String(len);
@@ -270,12 +286,15 @@
       lines.forEach((l, j) => l.classList.toggle("is-hot", j === i));
       tip.textContent = t.dataset.tip;
       tip.classList.add("is-visible");
+      scene.querySelectorAll(".is-linked").forEach((el) => el.classList.remove("is-linked"));
+      if (t.dataset.link) scene.querySelectorAll("." + t.dataset.link).forEach((el) => el.classList.add("is-linked"));
     };
     const hide = () => {
       hideT = setTimeout(() => {
         tiles.forEach((o) => o.classList.remove("is-hot"));
         lines.forEach((l) => l.classList.remove("is-hot"));
         tip.classList.remove("is-visible");
+        scene.querySelectorAll(".is-linked").forEach((el) => el.classList.remove("is-linked"));
       }, 120);
     };
     tiles.forEach((t, i) => {
@@ -331,8 +350,8 @@
     if (reduceMotion || isMobile()) return;
     whenGsap(() => {
       document.querySelectorAll(".section .sec-bg").forEach((bg) => {
-        gsap.fromTo(bg, { yPercent: -3 }, {
-          yPercent: 3, ease: "none",
+        gsap.fromTo(bg, { yPercent: -8 }, {
+          yPercent: 8, ease: "none",
           scrollTrigger: { trigger: bg.parentElement, start: "top bottom", end: "bottom top", scrub: true }
         });
       });
@@ -391,6 +410,20 @@
     let userPicked = false;
 
     const fallback = () => { stack.style.setProperty("--sep", "1"); list.style.setProperty("--spine", "1"); };
+
+    // Exploded / assembled toggle — once used, the user's choice wins over scroll.
+    let scrollTl = null;
+    const viewBtns = document.querySelectorAll(".arch-view button");
+    viewBtns.forEach((b) => b.addEventListener("click", () => {
+      const exploded = b.dataset.view === "exploded";
+      viewBtns.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      stack.classList.toggle("is-assembled", !exploded);
+      if (scrollTl) { scrollTl.progress(1); if (scrollTl.scrollTrigger) scrollTl.scrollTrigger.kill(); scrollTl = null; }
+      list.style.setProperty("--spine", "1");
+      if (hasGsap() && !reduceMotion) gsap.to(stack, { "--sep": exploded ? 1 : 0, duration: 0.9, ease: "power3.inOut" });
+      else stack.style.setProperty("--sep", exploded ? "1" : "0");
+    }));
+
     if (reduceMotion) { fallback(); return; }
 
     // Without GSAP, still show the separated (final) state.
@@ -410,6 +443,7 @@
           }
         }
       });
+      scrollTl = tl;
       tl.fromTo(stack, { "--sep": 0 }, { "--sep": 1, ease: "none", duration: 1 }, 0)
         .fromTo(list, { "--spine": 0 }, { "--spine": 1, ease: "none", duration: 1 }, 0)
         .fromTo(items, { opacity: 0.25, x: 14 }, { opacity: 1, x: 0, stagger: { each: 0.12, from: "end" }, duration: 0.4, ease: "power1.out" }, 0);
@@ -425,6 +459,9 @@
     const desc = document.getElementById("wfDesc");
     const toggle = document.getElementById("wfToggle");
     const replay = document.getElementById("wfReplay");
+    const bar = document.getElementById("wfBar");
+    const count = document.getElementById("wfCount");
+    const N = nodes.length;
 
     const describe = (i) => {
       const n = nodes[i];
@@ -433,51 +470,26 @@
       s.textContent = `${i + 1}. ${n.querySelector(".wf-label").textContent} — `;
       desc.append(s, document.createTextNode(n.dataset.desc));
     };
-    const select = (i) => {
-      nodes.forEach((n, j) => n.classList.toggle("is-selected", j === i));
-      describe(i);
+    const progress = (i) => {
+      bar.style.setProperty("--p", `${i < 0 ? 0 : ((i + 1) / N) * 100}%`);
+      count.textContent = `Step ${Math.max(i, 0) + 1} of ${N}`;
     };
-    nodes.forEach((n, i) => {
-      n.addEventListener("mouseenter", () => describe(i));
-      n.addEventListener("focus", () => describe(i));
-      n.addEventListener("click", () => select(i));
+    const setState = (step) => {
+      nodes.forEach((n, k) => {
+        n.classList.toggle("is-on", k === step);
+        n.classList.toggle("is-done", k < step);
+      });
+      progress(step);
+      if (step >= 0) describe(step);
+    };
+    const fillTo = (step) => links.forEach((l, k) => {
+      l.style.setProperty("--fill", k < step ? "1" : "0");
+      l.style.setProperty("--dot", "0");
     });
 
-    const setState = (step) => {
-      // step: index of the active node (−1 = none)
-      nodes.forEach((n, j) => {
-        n.classList.toggle("is-on", j === step);
-        n.classList.toggle("is-done", j < step);
-      });
-    };
-    const showFinal = () => {
-      nodes.forEach((n) => { n.classList.add("is-done"); n.classList.remove("is-on"); });
-      nodes[nodes.length - 1].classList.add("is-on");
-      links.forEach((l) => { l.style.setProperty("--fill", "1"); l.style.setProperty("--dot", "0"); });
-    };
+    let tl = null, paused = false, inView = false;
+    const stepAt = [0];
 
-    if (reduceMotion) { showFinal(); toggle.hidden = true; replay.hidden = true; return; }
-
-    let tl = null, built = false, paused = false, inView = false;
-
-    const build = () => {
-      const g = window.gsap;
-      tl = g.timeline({ paused: true, repeat: -1, repeatDelay: 1.6, onRepeat: reset });
-      tl.call(() => setState(0), null, 0);
-      links.forEach((l, i) => {
-        const at = 0.7 + i * 1.25;
-        tl.set(l, { "--dot": 1, "--pos": "0%" }, at)
-          .to(l, { "--pos": "100%", "--fill": 1, duration: 0.75, ease: "power1.inOut" }, at)
-          .set(l, { "--dot": 0 }, at + 0.75)
-          .call(() => setState(i + 1), null, at + 0.75);
-      });
-      tl.call(() => { nodes.forEach((n) => n.classList.add("is-done")); }, null, "+=1.2");
-      built = true;
-    };
-    function reset() {
-      setState(-1);
-      links.forEach((l) => { l.style.setProperty("--fill", "0"); l.style.setProperty("--dot", "0"); l.style.setProperty("--pos", "0%"); });
-    }
     const setPaused = (p) => {
       paused = p;
       toggle.setAttribute("aria-pressed", String(p));
@@ -486,6 +498,29 @@
       if (!tl) return;
       if (p || !inView) tl.pause(); else tl.resume();
     };
+
+    // manual step selection: jump there and hold until Resume
+    const select = (i) => {
+      nodes.forEach((n, k) => n.classList.toggle("is-selected", k === i));
+      if (tl) tl.pause().seek(stepAt[i] + 0.01, true);
+      fillTo(i);
+      setState(i);
+      if (tl) setPaused(true);
+    };
+    nodes.forEach((n, i) => {
+      n.addEventListener("click", () => select(i));
+      n.addEventListener("mouseenter", () => { if (!tl || paused) describe(i); });
+    });
+
+    function reset() {
+      setState(-1);
+      fillTo(0);
+      links.forEach((l) => l.style.setProperty("--pos", "0%"));
+      nodes.forEach((n) => n.classList.remove("is-selected"));
+    }
+    const showFinal = () => { fillTo(N); setState(N - 1); nodes.forEach((n) => n.classList.add("is-done")); };
+
+    if (reduceMotion) { showFinal(); toggle.hidden = true; replay.hidden = true; return; }
 
     toggle.addEventListener("click", () => setPaused(!paused));
     replay.addEventListener("click", () => {
@@ -496,12 +531,21 @@
     });
 
     whenGsap(() => {
-      build();
+      tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.6, onRepeat: reset });
+      tl.call(() => setState(0), null, 0);
+      links.forEach((l, i) => {
+        const at = 0.7 + i * 1.25;
+        stepAt[i + 1] = at + 0.75;
+        tl.set(l, { "--dot": 1, "--pos": "0%" }, at)
+          .to(l, { "--pos": "100%", "--fill": 1, duration: 0.75, ease: "power1.inOut" }, at)
+          .set(l, { "--dot": 0 }, at + 0.75)
+          .call(() => setState(i + 1), null, at + 0.75);
+      });
+      tl.call(() => { nodes.forEach((n) => n.classList.add("is-done")); }, null, "+=1.2");
       reset();
       // run only while visible
       new IntersectionObserver(([en]) => {
         inView = en.isIntersecting;
-        if (!tl) return;
         if (inView && !paused) tl.play(); else tl.pause();
       }, { threshold: 0.35 }).observe(wf);
     }, () => { showFinal(); toggle.hidden = true; replay.hidden = true; });
@@ -515,20 +559,22 @@
         const open = btn.getAttribute("aria-expanded") !== "true";
         btn.setAttribute("aria-expanded", String(open));
         panel.hidden = !open;
-        btn.firstChild.textContent = open ? "Hide details " : "Case details ";
+        btn.firstChild.textContent = open ? "Hide case study " : "Case study ";
+        if (open && hasGsap() && !reduceMotion) gsap.from(panel.children, { x: -10, autoAlpha: 0, duration: 0.45, stagger: 0.09, ease: "power2.out" });
       });
     });
   }
 
   function initClientMarquee() {
-    const list = document.querySelector(".clients-list");
-    if (!list || reduceMotion) return;
-    // duplicate once for a seamless loop; copies are hidden from assistive tech
-    [...list.children].forEach((li) => {
-      const c = li.cloneNode(true);
-      c.setAttribute("aria-hidden", "true");
-      c.querySelector("img").alt = "";
-      list.appendChild(c);
+    if (reduceMotion) return;
+    // duplicate each row once for a seamless loop; copies are hidden from assistive tech
+    document.querySelectorAll(".clients-list").forEach((list) => {
+      [...list.children].forEach((li) => {
+        const c = li.cloneNode(true);
+        c.setAttribute("aria-hidden", "true");
+        c.querySelectorAll("img").forEach((img) => (img.alt = ""));
+        list.appendChild(c);
+      });
     });
   }
 
@@ -601,19 +647,31 @@
 
     heads.forEach((head) => {
       const title = head.querySelector(".sec-title");
-      const words = title ? splitWords(title) : [];
+      const eyebrow = head.querySelector(".eyebrow");
       const rest = head.querySelectorAll(".sec-lead, .hint, .jour-stats, .orb");
-      gsap.set(words, { yPercent: 110 });
+      if (title) gsap.set(title, { autoAlpha: 0, y: 18 });
       gsap.set(rest, { y: 22, autoAlpha: 0 });
       ScrollTrigger.create({
         trigger: head, start: "top 82%", once: true,
         onEnter: () => {
           head.classList.add("is-in");
           head.closest(".section").classList.add("is-sweep");
-          gsap.to(words, { yPercent: 0, duration: 0.9, stagger: 0.05, ease: "power3.out" });
-          gsap.to(rest, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, delay: 0.25, ease: "power2.out" });
+          if (eyebrow) scramble(eyebrow, 700);
+          if (title) {
+            gsap.to(title, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" });
+            scramble(title, 1100);
+          }
+          gsap.to(rest, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, delay: 0.35, ease: "power2.out" });
         }
       });
+      // re-decode the title when hovered
+      if (title && finePointer) title.addEventListener("mouseenter", () => scramble(title, 700));
+    });
+
+    // logo marquee labels decode as they come into view
+    document.querySelectorAll(".clients-label").forEach((label) => {
+      ScrollTrigger.create({ trigger: label, start: "top 90%", once: true, onEnter: () => scramble(label, 800) });
+      if (finePointer) label.addEventListener("mouseenter", () => scramble(label, 600));
     });
 
     // replay the sweep on the section you jump to from the navigation
@@ -750,13 +808,227 @@
     whenGsap(() => {
       cards.forEach((card) => {
         const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: "top 88%", once: true }, delay: 0.25 });
-        tl.from(card.querySelector(".proj-num"), { y: 24, autoAlpha: 0, duration: 0.7, ease: "power3.out" })
+        tl.fromTo(card.querySelector(".proj-media"), { clipPath: "inset(0 0 100% 0 round 0px)" }, { clipPath: "inset(0 0 0% 0 round 0px)", duration: 0.9, ease: "power3.inOut", clearProps: "clipPath" })
+          .from(card.querySelector(".proj-num"), { y: 24, autoAlpha: 0, duration: 0.7, ease: "power3.out" }, "-=0.35")
           .from(card.querySelector(".proj-logo"), { y: 18, autoAlpha: 0, scale: 0.85, duration: 0.6, ease: "back.out(1.8)" }, "-=0.45")
           .from(card.querySelector(".proj-badge"), { scale: 0, autoAlpha: 0, duration: 0.5, ease: "back.out(2)" }, "-=0.4")
           .from(card.querySelectorAll(".proj-body h3, .proj-body > p"), { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.08 }, "-=0.3")
           .from(card.querySelectorAll(".tags li"), { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.06 }, "-=0.25");
       });
     });
+  }
+
+  // Text scramble: characters cycle through random glyphs, then settle left-to-right.
+  const GLYPHS_UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#<>/+*=";
+  const GLYPHS_LO = "abcdefghijklmnopqrstuvwxyz0123456789#<>/+*=";
+  function scramble(el, duration = 900) {
+    if (reduceMotion || el._scrambling) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    if (!nodes.length) return;
+    if (/^H\d$/.test(el.tagName) && !el.hasAttribute("aria-label")) {
+      el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+    }
+    const originals = el._scrambleText || (el._scrambleText = nodes.map((n) => n.nodeValue));
+    const total = originals.join("").length;
+    const reveal = [];
+    let k = 0;
+    originals.forEach((s) => { for (let i = 0; i < s.length; i++) reveal.push((k++ / total) * 0.7 + Math.random() * 0.3); });
+    el._scrambling = true;
+    el.classList.add("is-scrambling");
+    const lockH = el.offsetHeight;
+    el.style.minHeight = `${lockH}px`;
+    const start = performance.now();
+    const frame = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      let idx = 0;
+      nodes.forEach((n, ni) => {
+        const src = originals[ni];
+        let out = "";
+        for (let i = 0; i < src.length; i++, idx++) {
+          const ch = src[i];
+          if (p >= reveal[idx] || /\s/.test(ch)) { out += ch; continue; }
+          const set = ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? GLYPHS_LO : GLYPHS_UP;
+          out += set[(Math.random() * set.length) | 0];
+        }
+        n.nodeValue = out;
+      });
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        nodes.forEach((n, ni) => (n.nodeValue = originals[ni]));
+        el.style.minHeight = "";
+        el.classList.remove("is-scrambling");
+        el._scrambling = false;
+      }
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // Layered parallax: content planes drift at different speeds while scrolling.
+  function initParallax() {
+    if (reduceMotion || isMobile()) return;
+    whenGsap(() => {
+      const hero = document.querySelector(".hero");
+      if (hero) {
+        gsap.to(".hero-visual", { y: 110, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+        gsap.to(".hero-copy", { y: -50, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+        gsap.to(".about-strip", { y: -30, ease: "none", scrollTrigger: { trigger: ".about-strip", start: "top bottom", end: "bottom top", scrub: true } });
+      }
+      const planes = [
+        [".section:not(.hero) .sec-head:not(.journey-head)", 34],
+        [".arch-stack", 70],
+        [".contact-card > .orb", 60],
+        [".platforms", 26]
+      ];
+      planes.forEach(([sel, dist]) => {
+        document.querySelectorAll(sel).forEach((el) => {
+          gsap.fromTo(el, { y: dist }, {
+            y: -dist, ease: "none",
+            scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 }
+          });
+        });
+      });
+      // logo rows slide sideways against each other while scrolling
+      document.querySelectorAll(".clients-track").forEach((track, i) => {
+        gsap.fromTo(track, { x: i % 2 ? -80 : 80 }, {
+          x: i % 2 ? 80 : -80, ease: "none",
+          scrollTrigger: { trigger: track, start: "top bottom", end: "bottom top", scrub: 0.8 }
+        });
+      });
+    });
+  }
+
+  /* ---------------- ERP platform explorer ---------------- */
+  // Only verified engagements from the experience and project sections.
+  const PLATFORM_USE = {
+    fo: [["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Dynamics 365 Finance & Operations / AX, developing APIs and integrating with other systems for retail & logistics clients."]],
+    bc: [
+      ["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Dynamics 365 Business Central as part of end-to-end ERP delivery."],
+      ["PT. Kano Solution", "Jul 2019 – Nov 2025", "Customizing Dynamics 365 BC, developing APIs and integrations for retail & logistics clients."],
+      ["Wabi Systems project", "Fremantle, Australia", "Business Central with D365 Sales and Dataverse integration to CRM — reduced manual tasks by 60%."],
+      ["Freelance", "2014 – present", "Implementation, technical troubleshooting and go-live support."]
+    ],
+    ax: [
+      ["Terminal Petikemas Surabaya project", "Surabaya, Indonesia", "Dynamics AX 2012 Employee Self Service with AIF, SSRS and REST API — reduced HR workload by 70%."],
+      ["PT. Wahana Cipta Sinathria", "May 2017 – Jun 2019", "AX customization, SSRS reporting and ERP migrations for manufacturing clients."],
+      ["PT. Kano Solution", "Jul 2019 – Nov 2025", "Dynamics AX customization and API development."]
+    ],
+    odoo: [
+      ["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Odoo as part of end-to-end ERP delivery."],
+      ["Freelance", "2014 – present", "Odoo implementation and technical troubleshooting."]
+    ],
+    epc: [["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Epicor ERP and integrating it with other systems."]]
+  };
+
+  function initPlatforms() {
+    const grid = document.querySelector(".plat-grid");
+    const panel = document.getElementById("platPanel");
+    if (!grid || !panel) return;
+    const cards = [...grid.querySelectorAll(".plat")];
+    const body = panel.querySelector(".plat-panel-body");
+    const countEl = document.getElementById("platCount");
+    const filterBtns = document.querySelectorAll(".plat-filter button");
+    let openKey = null;
+
+    const close = (focusBack) => {
+      if (!openKey) return;
+      const card = cards.find((c) => c.dataset.key === openKey);
+      card.classList.remove("is-open");
+      card.querySelector(".plat-more").setAttribute("aria-expanded", "false");
+      panel.hidden = true;
+      openKey = null;
+      if (focusBack) card.querySelector(".plat-more").focus();
+    };
+    const open = (card) => {
+      const key = card.dataset.key;
+      if (openKey === key) { close(true); return; }
+      close(false);
+      openKey = key;
+      card.classList.add("is-open");
+      card.querySelector(".plat-more").setAttribute("aria-expanded", "true");
+      body.textContent = "";
+      const h = document.createElement("h4");
+      h.textContent = card.querySelector("h4").textContent;
+      const d = document.createElement("p");
+      d.className = "pp-desc";
+      d.textContent = card.querySelector("p:not(.plat-tech)").textContent;
+      const label = document.createElement("p");
+      label.className = "arch-tech-label";
+      label.textContent = "Where I've used it";
+      const ul = document.createElement("ul");
+      ul.className = "pp-used";
+      (PLATFORM_USE[key] || []).forEach(([who, when, what]) => {
+        const li = document.createElement("li");
+        const b = document.createElement("b");
+        b.textContent = who;
+        li.append(b, document.createTextNode(` · ${when} — ${what}`));
+        ul.appendChild(li);
+      });
+      body.append(h, d, label, ul);
+      panel.hidden = false;
+      if (hasGsap() && !reduceMotion) {
+        gsap.fromTo(panel, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" });
+        gsap.from(ul.children, { x: -10, autoAlpha: 0, duration: 0.4, stagger: 0.07, delay: 0.15 });
+      }
+      panel.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+      panel.focus({ preventScroll: true });
+    };
+
+    cards.forEach((card) => {
+      card.querySelector(".plat-more").addEventListener("click", (e) => { e.stopPropagation(); open(card); });
+      card.addEventListener("click", () => { if (!card.classList.contains("is-dim")) open(card); });
+    });
+    panel.querySelector(".plat-panel-close").addEventListener("click", () => close(true));
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(true); });
+
+    filterBtns.forEach((btn) => btn.addEventListener("click", () => {
+      const f = btn.dataset.filter;
+      filterBtns.forEach((o) => o.setAttribute("aria-pressed", String(o === btn)));
+      let shown = 0;
+      cards.forEach((card) => {
+        const match = f === "all" || card.dataset.cat.split(" ").includes(f);
+        if (match) shown += 1;
+        card.classList.toggle("is-dim", !match);
+        card.classList.toggle("is-match", match && f !== "all");
+        card.querySelector(".plat-more").disabled = !match;
+        if (!match && openKey === card.dataset.key) close(false);
+      });
+      countEl.textContent = f === "all" ? `Showing all ${cards.length} platforms` : `Showing ${shown} of ${cards.length} platforms · ${btn.textContent}`;
+    }));
+  }
+
+  /* ---------------- Professional timeline ---------------- */
+  function initTimeline() {
+    const list = document.querySelector(".timeline");
+    if (!list) return;
+    list.querySelectorAll(".tl-toggle").forEach((btn) => {
+      const panel = document.getElementById(btn.getAttribute("aria-controls"));
+      btn.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        btn.setAttribute("aria-expanded", String(open));
+        panel.hidden = !open;
+        btn.firstChild.textContent = open ? "Hide details " : "Show details ";
+        if (open && hasGsap() && !reduceMotion) gsap.from(panel.children, { y: 8, autoAlpha: 0, duration: 0.4, stagger: 0.06 });
+      });
+    });
+    if (reduceMotion) return;
+    whenGsap(() => {
+      // the timeline line draws itself as you scroll through the journey
+      gsap.fromTo(list, { "--tl": 0 }, { "--tl": 1, ease: "none", scrollTrigger: { trigger: list, start: "top 75%", end: "bottom 65%", scrub: 0.5 } });
+      list.querySelectorAll(".tl-logo").forEach((logo) => {
+        gsap.from(logo, { scale: 0.5, rotate: -14, autoAlpha: 0, duration: 0.7, ease: "back.out(1.8)", scrollTrigger: { trigger: logo, start: "top 88%", once: true } });
+      });
+    });
+  }
+
+  /* ---------------- Performance: pause CSS loops off-screen ---------------- */
+  function initOffscreenPause() {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting));
+    }, { rootMargin: "120px 0px" });
+    document.querySelectorAll(".section, .footer").forEach((s) => io.observe(s));
   }
 
   /* ---------------- helpers ---------------- */
