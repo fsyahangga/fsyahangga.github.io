@@ -48,7 +48,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/backgrounds/01-hero-about.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=20261130-2" />
+  <link rel="stylesheet" href="style.css?v=20261130-4" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
   <link rel="apple-touch-icon" href="assets/favicon-192x192.png">
@@ -127,6 +127,8 @@
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
       <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
       <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13.5" rx="2"/><path d="M8.5 7V4.5h7V7M2.5 13h19"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
       <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
@@ -195,6 +197,7 @@
         <p class="sr-only">Illustration: an ERP dashboard on a monitor, connected to database, cloud, API integration and AI automation modules. Figures shown are illustrative.</p>
         <div class="scene" id="heroScene">
           <div class="scene-light" aria-hidden="true"></div>
+          <div class="ripple scene-ripple" aria-hidden="true"><i></i><i></i><i></i></div>
           <svg class="scene-lines" id="sceneLines" aria-hidden="true"></svg>
 
           <div class="monitor" id="heroMonitor" aria-hidden="true">
@@ -286,6 +289,7 @@
       </header>
 
       <div class="arch-stack" id="archStack" aria-hidden="true">
+        <div class="ripple arch-floor" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="arch-flow"><i></i><i></i><i></i></div>
         <div class="layer" data-layer="4" style="--i:0"><div class="plate plate--ai"><svg class="ico"><use href="#i-ai"/></svg></div></div>
         <div class="layer" data-layer="3" style="--i:1"><div class="plate plate--sec"><svg class="ico"><use href="#i-shield"/></svg></div></div>
@@ -433,6 +437,11 @@
         <p class="eyebrow">AI Integration</p>
         <h2 id="ai-title" class="sec-title">Bringing Intelligence Into Enterprise <span class="accent">Operations.</span></h2>
         <p class="sec-lead">Connecting business processes, enterprise systems, and AI to create smarter operational workflows.</p>
+        <div class="orb orb--ai" aria-hidden="true">
+          <div class="ripple"><i></i><i></i><i></i></div>
+          <div class="orb-ring"></div>
+          <div class="orb-core"><span class="orb-mark"><svg class="ico"><use href="#i-ai"/></svg></span><b>AI <span>+</span> ERP</b><small>Intelligent automation</small></div>
+        </div>
       </header>
 
       <div class="wf" id="workflow">
@@ -657,6 +666,11 @@
     <div class="sec-bg sec-bg--07" aria-hidden="true"></div>
     <div class="container">
       <div class="contact-card">
+        <div class="orb" aria-hidden="true">
+          <div class="ripple"><i></i><i></i><i></i></div>
+          <div class="orb-ring"></div>
+          <div class="orb-core"><span class="orb-mark"><svg class="ico"><use href="#i-layers"/></svg></span><b>fsyahangga<span>.</span></b><small>ERP · Integration · AI</small></div>
+        </div>
         <div class="contact-copy">
           <p class="eyebrow">Contact</p>
           <h2 id="contact-title" class="sec-title">Let's Architect Something Intelligent.</h2>
@@ -678,7 +692,16 @@
             <li><a class="connect-link" href="https://scandalizme.blogspot.com/" target="_blank" rel="noopener noreferrer" title="scandalizme.blogspot.com"><span class="connect-ico"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></span><span>Blog</span></a></li>
             <li><a class="connect-link" href="https://fsyahangga.web.id/" title="fsyahangga.web.id"><span class="connect-ico"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></span><span>Website</span></a></li>
           </ul>
-          <p class="connect-email"><a href="mailto:firmansyah.angga@gmail.com">firmansyah.angga@gmail.com</a></p>
+          <div class="mail-card">
+            <a class="mail-link" href="mailto:firmansyah.angga@gmail.com">
+              <span class="mail-ico"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span>
+              <span class="mail-txt"><small>Email me directly</small><b>firmansyah.angga@gmail.com</b></span>
+            </a>
+            <button class="mail-copy" type="button" data-copy="firmansyah.angga@gmail.com" aria-label="Copy email address">
+              <svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy email address</span>
+            </button>
+            <span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+          </div>
           <div class="qr">
             <img src="assets/ext/api-qrserver-com-97971d46.png" alt="QR code to chat with Angga on WhatsApp" width="64" height="64" loading="lazy">
             <p>Scan to chat on <strong>WhatsApp</strong><br><span>+62 857-0772-6256</span></p>
@@ -737,6 +760,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="main.js?v=20261130-2" defer></script>
+  <script src="main.js?v=20261130-4" defer></script>
 </body>
 </html>

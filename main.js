@@ -20,6 +20,11 @@
     initLazyBackgrounds();
     initReveal();
     initHeroStage();
+    initIntro();
+    initSectionTransitions();
+    initSpotlight();
+    initClickRipple();
+    initCopyEmail();
     initBgParallax();
     initArchitecture();
     initWorkflow();
@@ -126,6 +131,22 @@
   function initReveal() {
     const els = document.querySelectorAll(".reveal");
     if (reduceMotion || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
+    if (hasGsap()) {
+      // cards rise in with a slight 3D tilt, staggered per batch
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.batch(els, {
+        start: "top 90%", once: true,
+        onEnter: (batch) => gsap.fromTo(batch,
+          { autoAlpha: 0, y: 46, rotateX: -12, transformPerspective: 900, transformOrigin: "50% 100%", transition: "none" },
+          {
+            autoAlpha: 1, y: 0, rotateX: 0, duration: 0.95, stagger: 0.09, ease: "power3.out",
+            onComplete() {
+              this.targets().forEach((t) => { t.classList.add("is-in"); gsap.set(t, { clearProps: "transform,opacity,visibility,transition" }); });
+            }
+          })
+      });
+      return;
+    }
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
@@ -227,8 +248,11 @@
     // measure with the scene at rest so connectors line up with the monitor
     const measure = (animate) => {
       const prev = scene.style.transform;
+      const popped = [...scene.querySelectorAll(".monitor, .tile")].map((el) => [el, el.style.getPropertyValue("--pop")]);
       scene.style.transform = "none";
+      popped.forEach(([el]) => el.style.setProperty("--pop", "1"));
       draw(animate);
+      popped.forEach(([el, v]) => (v ? el.style.setProperty("--pop", v) : el.style.removeProperty("--pop")));
       scene.style.transform = prev;
     };
     measure(true);
@@ -520,6 +544,164 @@
     apply();
     new MutationObserver(apply).observe(ins, { attributes: true, attributeFilter: ["data-ad-status"] });
     setTimeout(() => { if (ins.getAttribute("data-ad-status") !== "filled") slot.classList.add("is-empty"); }, 6000);
+  }
+
+  /* ---------------- Motion layer ---------------- */
+  // Wrap each word of a heading in a masked span so it can rise into view.
+  function splitWords(el) {
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+            const w = document.createElement("span");
+            w.className = "w";
+            const inner = document.createElement("span");
+            inner.textContent = part;
+            w.appendChild(inner);
+            frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.classList.contains("w")) {
+          walk(n);
+        }
+      });
+    };
+    walk(el);
+    return el.querySelectorAll(".w > span");
+  }
+
+  // Hero entrance on first load.
+  function initIntro() {
+    if (reduceMotion) return;
+    whenGsap(() => {
+      const hero = document.querySelector(".hero");
+      const words = splitWords(hero.querySelector(".hero-title"));
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".hero .badge", { y: 16, autoAlpha: 0, duration: 0.6 })
+        .from(words, { yPercent: 110, duration: 0.9, stagger: 0.07 }, "-=0.3")
+        .from(".hero-id", { x: -24, autoAlpha: 0, duration: 0.7 }, "-=0.5")
+        .from(".hero-lead, .hero-cta .btn, .hero-tags li", { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, "-=0.45")
+        .from(".hero-visual .monitor", { "--pop": 0.9, autoAlpha: 0, duration: 1.1 }, 0.2)
+        .from(".hero-visual .tile", { "--pop": 0.4, autoAlpha: 0, duration: 0.7, stagger: 0.12, ease: "back.out(1.8)" }, 0.7)
+        .from(".hero .scene-ripple", { autoAlpha: 0, duration: 1.2 }, 0.9);
+      hero.classList.add("is-sweep");
+    });
+  }
+
+  // Each section: light sweep along its top edge, heading words rise, supporting text follows.
+  function initSectionTransitions() {
+    const heads = document.querySelectorAll(".section:not(.hero) .sec-head");
+    if (reduceMotion || !hasGsap()) { heads.forEach((h) => h.classList.add("is-in")); return; }
+    gsap.registerPlugin(ScrollTrigger);
+    document.documentElement.classList.add("gsap");
+
+    heads.forEach((head) => {
+      const title = head.querySelector(".sec-title");
+      const words = title ? splitWords(title) : [];
+      const rest = head.querySelectorAll(".sec-lead, .hint, .jour-stats, .orb");
+      gsap.set(words, { yPercent: 110 });
+      gsap.set(rest, { y: 22, autoAlpha: 0 });
+      ScrollTrigger.create({
+        trigger: head, start: "top 82%", once: true,
+        onEnter: () => {
+          head.classList.add("is-in");
+          head.closest(".section").classList.add("is-sweep");
+          gsap.to(words, { yPercent: 0, duration: 0.9, stagger: 0.05, ease: "power3.out" });
+          gsap.to(rest, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, delay: 0.25, ease: "power2.out" });
+        }
+      });
+    });
+
+    // replay the sweep on the section you jump to from the navigation
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", () => {
+      const target = document.querySelector(a.getAttribute("href"));
+      if (!target) return;
+      const sec = target.closest(".section") || target;
+      sec.classList.remove("is-sweep");
+      setTimeout(() => sec.classList.add("is-sweep"), 500);
+    }));
+
+    // depth: project photos drift inside their frames while scrolling
+    if (!isMobile()) {
+      document.querySelectorAll(".proj-photo").forEach((img) => {
+        gsap.fromTo(img, { yPercent: -6, scale: 1.14 }, {
+          yPercent: 6, scale: 1.14, ease: "none",
+          scrollTrigger: { trigger: img.closest(".proj"), start: "top bottom", end: "bottom top", scrub: true }
+        });
+      });
+    }
+  }
+
+  // Soft light that follows the cursor across cards.
+  function initSpotlight() {
+    if (!finePointer) return;
+    document.querySelectorAll(".cap, .plat, .proj, .tl-body, .contact-card").forEach((el) => {
+      const glow = document.createElement("span");
+      glow.className = "spot-glow";
+      glow.setAttribute("aria-hidden", "true");
+      el.prepend(glow);
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  // Ripple from the press point on buttons and contact tiles.
+  function initClickRipple() {
+    if (reduceMotion) return;
+    document.addEventListener("pointerdown", (e) => {
+      const el = e.target.closest(".btn, .connect-link");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const dot = document.createElement("span");
+      dot.className = "click-ripple";
+      dot.style.left = `${e.clientX - r.left}px`;
+      dot.style.top = `${e.clientY - r.top}px`;
+      el.appendChild(dot);
+      dot.addEventListener("animationend", () => dot.remove());
+    });
+  }
+
+  // Copy-to-clipboard for the email card.
+  function initCopyEmail() {
+    const btn = document.querySelector(".mail-copy");
+    const status = document.getElementById("copyStatus");
+    if (!btn) return;
+    let t;
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.copy;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+        ta.remove();
+      }
+      btn.classList.toggle("is-copied", ok);
+      if (!ok) {
+        // fall back to selecting the address so it can be copied manually
+        const sel = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(".mail-txt b"));
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      btn.querySelector("span").textContent = ok ? "Copied!" : "Selected — press Ctrl+C";
+      btn.querySelector("use").setAttribute("href", ok ? "#i-check" : "#i-copy");
+      status.textContent = ok ? "Email address copied to clipboard" : "Email address selected, press Control C to copy";
+      clearTimeout(t);
+      t = setTimeout(() => {
+        btn.classList.remove("is-copied");
+        btn.querySelector("span").textContent = "Copy email address";
+        btn.querySelector("use").setAttribute("href", "#i-copy");
+      }, 2200);
+    });
   }
 
   /* ---------------- helpers ---------------- */
