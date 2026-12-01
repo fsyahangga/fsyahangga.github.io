@@ -11,6 +11,34 @@
   const isMobile = () => window.innerWidth <= 680;
   const hasGsap = () => typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
+  /* ---------------- Motion system: tokens + reusable helpers ---------------- */
+  // One source of truth for timing and easing (mirrored by --t-* tokens in style.css).
+  const MOTION = {
+    pageEntrance: 0.6,   // 500–700ms
+    cardHover: 0.25,     // 200–300ms
+    sectionReveal: 0.7,  // 500–800ms
+    floating: 5.5,       // 4–7s cycle
+    stagger: 0.08,
+    ease: { standard: "power2.out", smooth: "power3.out", inOut: "power3.inOut", linear: "none" }
+  };
+  const motion = {
+    fadeUp(targets, o = {}) {
+      return gsap.from(targets, { y: o.y ?? 18, autoAlpha: 0, duration: o.duration ?? MOTION.sectionReveal, ease: MOTION.ease.smooth, stagger: o.stagger ?? 0, delay: o.delay ?? 0, scrollTrigger: o.trigger ? { trigger: o.trigger, start: o.start ?? "top 85%", once: true } : undefined });
+    },
+    stagger(targets, o = {}) {
+      return motion.fadeUp(targets, { ...o, stagger: o.stagger ?? MOTION.stagger });
+    },
+    imageReveal(el, o = {}) {
+      return gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: o.duration ?? MOTION.sectionReveal + 0.2, ease: MOTION.ease.inOut, clearProps: "clipPath" });
+    },
+    drawLine(el, prop, trigger, o = {}) {
+      return gsap.fromTo(el, { [prop]: 0 }, { [prop]: 1, ease: MOTION.ease.linear, scrollTrigger: { trigger, start: o.start ?? "top 75%", end: o.end ?? "bottom 65%", scrub: 0.5 } });
+    },
+    parallax(el, dist, o = {}) {
+      return gsap.fromTo(el, { y: dist }, { y: -dist, ease: MOTION.ease.linear, scrollTrigger: { trigger: o.trigger ?? el, start: "top bottom", end: "bottom top", scrub: o.scrub ?? 0.6 } });
+    }
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     initFooterYear();
     initHeader();
@@ -34,6 +62,10 @@
     initPlatforms();
     initTimeline();
     initOffscreenPause();
+    initHeroParallax();
+    initAmbientParticles();
+    initMagnetic();
+    initSectionSpotlight();
     initProjects();
     initClientMarquee();
     initAdSlot();
@@ -145,7 +177,7 @@
         onEnter: (batch) => gsap.fromTo(batch,
           { autoAlpha: 0, y: 46, rotateX: -12, transformPerspective: 900, transformOrigin: "50% 100%", transition: "none" },
           {
-            autoAlpha: 1, y: 0, rotateX: 0, duration: 0.95, stagger: 0.09, ease: "power3.out",
+            autoAlpha: 1, y: 0, rotateX: 0, duration: MOTION.sectionReveal, stagger: MOTION.stagger, ease: MOTION.ease.smooth,
             onComplete() {
               this.targets().forEach((t) => { t.classList.add("is-in"); gsap.set(t, { clearProps: "transform,opacity,visibility,transition" }); });
             }
@@ -315,26 +347,6 @@
       }).observe(visual);
     }
 
-    // mouse-based perspective (desktop, fine pointer only)
-    if (finePointer && !reduceMotion) {
-      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-      const loop = () => {
-        cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
-        visual.style.setProperty("--rx", `${cy.toFixed(2)}deg`);
-        visual.style.setProperty("--ry", `${cx.toFixed(2)}deg`);
-        raf = Math.abs(tx - cx) > 0.01 || Math.abs(ty - cy) > 0.01 ? requestAnimationFrame(loop) : 0;
-      };
-      const hero = visual.closest(".hero");
-      hero.addEventListener("pointermove", (e) => {
-        if (!isDesktop()) return;
-        const r = visual.getBoundingClientRect();
-        tx = ((e.clientX - (r.left + r.width / 2)) / r.width) * 7;
-        ty = -((e.clientY - (r.top + r.height / 2)) / r.height) * 5;
-        if (!raf) raf = requestAnimationFrame(loop);
-      });
-      hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
-    }
-
     // scroll tilts the scene back slightly
     whenGsap(() => {
       if (reduceMotion || isMobile()) return;
@@ -370,10 +382,24 @@
       item: items.find((i) => i.dataset.layer === n)
     });
 
+    const caption = document.getElementById("archCaption");
+    const captionDefault = caption ? caption.textContent : "";
+    const describeLayer = (n) => {
+      if (!caption) return;
+      if (n == null) { caption.textContent = captionDefault; caption.classList.remove("is-live"); return; }
+      const item = items.find((i) => i.dataset.layer === n);
+      caption.innerHTML = "";
+      const s = document.createElement("strong");
+      s.textContent = `${item.querySelector("strong").textContent} — `;
+      caption.append(s, document.createTextNode(item.querySelector(".arch-more p").textContent));
+      caption.classList.add("is-live");
+    };
+    const isNear = (a, b) => b != null && Math.abs(Number(a) - Number(b)) === 1;
     const setHot = (n) => {
       stack.classList.toggle("has-hot", n != null);
-      layers.forEach((l) => l.classList.toggle("is-hot", l.dataset.layer === n));
-      items.forEach((i) => i.classList.toggle("is-hot", i.dataset.layer === n));
+      layers.forEach((l) => { l.classList.toggle("is-hot", l.dataset.layer === n); l.classList.toggle("is-near", isNear(l.dataset.layer, n)); });
+      items.forEach((i) => { i.classList.toggle("is-hot", i.dataset.layer === n); i.classList.toggle("is-near", isNear(i.dataset.layer, n)); });
+      if (!autoTl) describeLayer(n);
     };
     const setActive = (n) => {
       layers.forEach((l) => l.classList.toggle("is-active", l.dataset.layer === n));
@@ -398,6 +424,7 @@
         btn.setAttribute("aria-expanded", String(open));
         more.hidden = !open;
         setActive(open ? n : null);
+        describeLayer(open ? n : null);
         userPicked = open;
       });
     });
@@ -411,16 +438,48 @@
 
     const fallback = () => { stack.style.setProperty("--sep", "1"); list.style.setProperty("--spine", "1"); };
 
-    // Exploded / assembled toggle — once used, the user's choice wins over scroll.
+    // Exploded / assembled / auto demo — once used, the user's choice wins over scroll.
     let scrollTl = null;
-    const viewBtns = document.querySelectorAll(".arch-view button");
+    let autoTl = null;
+    const viewBtns = [...document.querySelectorAll(".arch-view button:not([data-view=auto])")];
+    const autoBtn = document.querySelector('.arch-view [data-view="auto"]');
+    const killScroll = () => { if (scrollTl) { scrollTl.progress(1); if (scrollTl.scrollTrigger) scrollTl.scrollTrigger.kill(); scrollTl = null; } list.style.setProperty("--spine", "1"); };
+    const stopAuto = () => {
+      if (!autoTl) return;
+      autoTl.kill(); autoTl = null;
+      autoBtn.setAttribute("aria-pressed", "false");
+      setActive(null); describeLayer(null);
+    };
+    if (autoBtn) {
+      if (!hasGsap()) autoBtn.hidden = true;
+      autoBtn.addEventListener("click", () => {
+        if (autoTl) { stopAuto(); return; }
+        killScroll();
+        autoBtn.setAttribute("aria-pressed", "true");
+        const d = reduceMotion ? 0 : 1;
+        // assemble → separate → walk each layer bottom-up → complete architecture
+        autoTl = gsap.timeline({ onComplete: () => {
+          autoTl = null;
+          autoBtn.setAttribute("aria-pressed", "false");
+          viewBtns.forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.view === "exploded")));
+        } });
+        autoTl.call(() => { setActive(null); stack.classList.add("is-assembled"); caption.innerHTML = "<strong>Assembled</strong> — five layers working as one enterprise platform."; caption.classList.add("is-live"); })
+          .to(stack, { "--sep": 0, duration: 0.6 * d, ease: MOTION.ease.inOut })
+          .call(() => stack.classList.remove("is-assembled"), null, "+=0.9")
+          .to(stack, { "--sep": 1, duration: 1.3 * d, ease: MOTION.ease.inOut });
+        ["0", "1", "2", "3", "4"].forEach((n) => {
+          autoTl.call(() => { setActive(n); describeLayer(n); }, null, "+=0.3").to({}, { duration: 2.2 });
+        });
+        autoTl.call(() => { setActive(null); caption.innerHTML = "<strong>Complete architecture</strong> — business needs flow up through applications, integration and security to intelligence."; });
+      });
+    }
     viewBtns.forEach((b) => b.addEventListener("click", () => {
+      stopAuto();
       const exploded = b.dataset.view === "exploded";
       viewBtns.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
       stack.classList.toggle("is-assembled", !exploded);
-      if (scrollTl) { scrollTl.progress(1); if (scrollTl.scrollTrigger) scrollTl.scrollTrigger.kill(); scrollTl = null; }
-      list.style.setProperty("--spine", "1");
-      if (hasGsap() && !reduceMotion) gsap.to(stack, { "--sep": exploded ? 1 : 0, duration: 0.9, ease: "power3.inOut" });
+      killScroll();
+      if (hasGsap() && !reduceMotion) gsap.to(stack, { "--sep": exploded ? 1 : 0, duration: MOTION.sectionReveal + 0.2, ease: MOTION.ease.inOut });
       else stack.style.setProperty("--sep", exploded ? "1" : "0");
     }));
 
@@ -474,13 +533,28 @@
       bar.style.setProperty("--p", `${i < 0 ? 0 : ((i + 1) / N) * 100}%`);
       count.textContent = `Step ${Math.max(i, 0) + 1} of ${N}`;
     };
+    const STATUS_ON = ["Incoming request", "Processing", "Evaluating rules", "Syncing to ERP", "Executing", "Building insights"];
+    const STATUS_DONE = ["Received", "Processed ✓", "Approved ✓", "Synced ✓", "Executed ✓", "Insights ready ✓"];
     const setState = (step) => {
       nodes.forEach((n, k) => {
         n.classList.toggle("is-on", k === step);
         n.classList.toggle("is-done", k < step);
+        const st = n.querySelector(".wf-status");
+        if (st) st.textContent = k === step ? STATUS_ON[k] : k < step ? STATUS_DONE[k] : "";
       });
+      wf.classList.remove("is-complete");
       progress(step);
       if (step >= 0) describe(step);
+    };
+    const complete = () => {
+      nodes.forEach((n, k) => {
+        n.classList.add("is-done"); n.classList.remove("is-on");
+        const st = n.querySelector(".wf-status");
+        if (st) st.textContent = STATUS_DONE[k];
+      });
+      wf.classList.add("is-complete");
+      bar.style.setProperty("--p", "100%");
+      count.textContent = "Workflow complete ✓";
     };
     const fillTo = (step) => links.forEach((l, k) => {
       l.style.setProperty("--fill", k < step ? "1" : "0");
@@ -518,7 +592,7 @@
       links.forEach((l) => l.style.setProperty("--pos", "0%"));
       nodes.forEach((n) => n.classList.remove("is-selected"));
     }
-    const showFinal = () => { fillTo(N); setState(N - 1); nodes.forEach((n) => n.classList.add("is-done")); };
+    const showFinal = () => { fillTo(N); complete(); };
 
     if (reduceMotion) { showFinal(); toggle.hidden = true; replay.hidden = true; return; }
 
@@ -531,17 +605,18 @@
     });
 
     whenGsap(() => {
-      tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.6, onRepeat: reset });
+      tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.6, onRepeat: reset });
       tl.call(() => setState(0), null, 0);
       links.forEach((l, i) => {
-        const at = 0.7 + i * 1.25;
-        stepAt[i + 1] = at + 0.75;
+        // ~2.2s per stage so each step can be read
+        const at = 1.4 + i * 2.2;
+        stepAt[i + 1] = at + 0.9;
         tl.set(l, { "--dot": 1, "--pos": "0%" }, at)
-          .to(l, { "--pos": "100%", "--fill": 1, duration: 0.75, ease: "power1.inOut" }, at)
-          .set(l, { "--dot": 0 }, at + 0.75)
-          .call(() => setState(i + 1), null, at + 0.75);
+          .to(l, { "--pos": "100%", "--fill": 1, duration: 0.9, ease: "power1.inOut" }, at)
+          .set(l, { "--dot": 0 }, at + 0.9)
+          .call(() => setState(i + 1), null, at + 0.9);
       });
-      tl.call(() => { nodes.forEach((n) => n.classList.add("is-done")); }, null, "+=1.2");
+      tl.call(complete, null, "+=2.2").to({}, { duration: 2 });
       reset();
       // run only while visible
       new IntersectionObserver(([en]) => {
@@ -558,9 +633,19 @@
       btn.addEventListener("click", () => {
         const open = btn.getAttribute("aria-expanded") !== "true";
         btn.setAttribute("aria-expanded", String(open));
-        panel.hidden = !open;
         btn.firstChild.textContent = open ? "Hide case study " : "Case study ";
-        if (open && hasGsap() && !reduceMotion) gsap.from(panel.children, { x: -10, autoAlpha: 0, duration: 0.45, stagger: 0.09, ease: "power2.out" });
+        const animate = hasGsap() && !reduceMotion;
+        if (open) {
+          panel.hidden = false;
+          if (animate) {
+            gsap.fromTo(panel, { height: 0, autoAlpha: 0 }, { height: "auto", autoAlpha: 1, duration: MOTION.sectionReveal, ease: MOTION.ease.smooth, clearProps: "height" });
+            gsap.from(panel.children, { x: -10, autoAlpha: 0, duration: MOTION.pageEntrance, stagger: MOTION.stagger, delay: 0.15, ease: MOTION.ease.standard });
+          }
+        } else if (animate) {
+          gsap.to(panel, { height: 0, autoAlpha: 0, duration: MOTION.cardHover + 0.15, ease: MOTION.ease.standard, onComplete: () => { panel.hidden = true; gsap.set(panel, { clearProps: "height,opacity,visibility" }); } });
+        } else {
+          panel.hidden = true;
+        }
       });
     });
   }
@@ -627,10 +712,10 @@
     whenGsap(() => {
       const hero = document.querySelector(".hero");
       const words = splitWords(hero.querySelector(".hero-title"));
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const tl = gsap.timeline({ defaults: { ease: MOTION.ease.smooth, duration: MOTION.pageEntrance } });
       tl.from(".hero-intro", { y: 16, autoAlpha: 0, duration: 0.6 })
         .from(words, { yPercent: 110, duration: 0.9, stagger: 0.07 }, "-=0.3")
-        .from(".hero-lead, .hero-cta .btn, .hero-facts > div, .hero-focus", { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, "-=0.45")
+        .from(".hero-lead, .hero-cta, .hero-facts > div, .hero-focus", { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, "-=0.45")
         .from(".hero-visual .monitor", { "--pop": 0.9, autoAlpha: 0, duration: 1.1 }, 0.2)
         .from(".hero-visual .tile", { "--pop": 0.4, autoAlpha: 0, duration: 0.7, stagger: 0.12, ease: "back.out(1.8)" }, 0.7)
         .from(".hero .scene-ripple", { autoAlpha: 0, duration: 1.2 }, 0.9);
@@ -658,10 +743,10 @@
           head.closest(".section").classList.add("is-sweep");
           if (eyebrow) scramble(eyebrow, 700);
           if (title) {
-            gsap.to(title, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" });
+            gsap.to(title, { autoAlpha: 1, y: 0, duration: MOTION.pageEntrance, ease: MOTION.ease.smooth });
             scramble(title, 1100);
           }
-          gsap.to(rest, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, delay: 0.35, ease: "power2.out" });
+          gsap.to(rest, { y: 0, autoAlpha: 1, duration: MOTION.sectionReveal, stagger: MOTION.stagger, delay: 0.35, ease: MOTION.ease.standard });
         }
       });
       // re-decode the title when hovered
@@ -808,7 +893,7 @@
     whenGsap(() => {
       cards.forEach((card) => {
         const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: "top 88%", once: true }, delay: 0.25 });
-        tl.fromTo(card.querySelector(".proj-media"), { clipPath: "inset(0 0 100% 0 round 0px)" }, { clipPath: "inset(0 0 0% 0 round 0px)", duration: 0.9, ease: "power3.inOut", clearProps: "clipPath" })
+        tl.add(motion.imageReveal(card.querySelector(".proj-media")))
           .from(card.querySelector(".proj-num"), { y: 24, autoAlpha: 0, duration: 0.7, ease: "power3.out" }, "-=0.35")
           .from(card.querySelector(".proj-logo"), { y: 18, autoAlpha: 0, scale: 0.85, duration: 0.6, ease: "back.out(1.8)" }, "-=0.45")
           .from(card.querySelector(".proj-badge"), { scale: 0, autoAlpha: 0, duration: 0.5, ease: "back.out(2)" }, "-=0.4")
@@ -900,25 +985,57 @@
   }
 
   /* ---------------- ERP platform explorer ---------------- */
-  // Only verified engagements from the experience and project sections.
-  const PLATFORM_USE = {
-    fo: [["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Dynamics 365 Finance & Operations / AX, developing APIs and integrating with other systems for retail & logistics clients."]],
+  // Roles come from the experience section; projects are taken verbatim
+  // (shortened) from the LinkedIn projects list. Nothing here is invented.
+  const PLATFORM_ROLES = {
+    fo: [["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Dynamics 365 Finance & Operations / AX, developing APIs and integrations for retail & logistics clients."]],
     bc: [
       ["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Dynamics 365 Business Central as part of end-to-end ERP delivery."],
       ["PT. Kano Solution", "Jul 2019 – Nov 2025", "Customizing Dynamics 365 BC, developing APIs and integrations for retail & logistics clients."],
-      ["Wabi Systems project", "Fremantle, Australia", "Business Central with D365 Sales and Dataverse integration to CRM — reduced manual tasks by 60%."],
       ["Freelance", "2014 – present", "Implementation, technical troubleshooting and go-live support."]
     ],
     ax: [
-      ["Terminal Petikemas Surabaya project", "Surabaya, Indonesia", "Dynamics AX 2012 Employee Self Service with AIF, SSRS and REST API — reduced HR workload by 70%."],
-      ["PT. Wahana Cipta Sinathria", "May 2017 – Jun 2019", "AX customization, SSRS reporting and ERP migrations for manufacturing clients."],
-      ["PT. Kano Solution", "Jul 2019 – Nov 2025", "Dynamics AX customization and API development."]
+      ["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Dynamics 365 F&O / AX customization and integrations."],
+      ["PT. Kano Solution", "Jul 2019 – Nov 2025", "Dynamics AX customization and API development."],
+      ["PT. Wahana Cipta Sinathria", "May 2017 – Jun 2019", "AX customization, SSRS reporting and ERP migrations for manufacturing clients."]
     ],
     odoo: [
       ["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Odoo as part of end-to-end ERP delivery."],
       ["Freelance", "2014 – present", "Odoo implementation and technical troubleshooting."]
     ],
     epc: [["PT. Kano Andalan Nusantara Otomasi", "Nov 2025 – present", "Customizing Epicor ERP and integrating it with other systems."]]
+  };
+  // [client, project, period, what was done, result]
+  const PLATFORM_PROJECTS = {
+    fo: [],
+    bc: [
+      ["Wabi Systems (Australia)", "ERP Implementation", "Jan 2025 – Apr 2025", "Business Central with Trade, Projects and Australian Tax, custom SSRS reports and Dataverse integration with D365 Sales.", "Reduced manual reporting tasks by 60%"],
+      ["Andifa Group", "ERP Support & Enhancement", "Aug 2023 – present", "Enhanced Project and Finance modules and integrated mobile workflows with the ERP.", "Improved cross-platform project visibility"],
+      ["PT. Dinamika Megatama Citra", "ERP Implementation", "Apr 2020 – Jun 2021", "Trade, Finance and Indonesian Tax modules with a third-party weighbridge integration.", "Improved inventory accuracy by 30%"],
+      ["PT. Wirapetro Plastindo", "ERP Implementation", "Oct 2019 – Mar 2020", "Customized Customs (Bea Cukai), Trade and Finance modules with advanced financial reports.", "Reduced manual reporting by 60%"],
+      ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Dynamics NAV 2015 and Odoo.", "Sales order processing 50% faster"],
+      ["PT. Longhi Group International", "ERP Implementation", "Aug 2019 – Dec 2019", "Customized Trade, Logistics and Finance modules and adjusted workflows.", "10+ custom reports; manual entry down 30%"]
+    ],
+    ax: [
+      ["PT. Pemuka Sakti Manis Indah", "Chart of Accounts Restructuring", "Nov 2023 – Jan 2024", "Restructured the chart of accounts and customized SSRS reports.", "Better budget control and audit trail"],
+      ["PT. Gunung Madu Plantations", "Chart of Accounts Restructuring", "Nov 2023 – Jan 2024", "Rebuilt the account structure and SSRS reports across all modules.", "Month-end close 30% faster"],
+      ["Terminal Petikemas Surabaya", "Employee Self Service System", "Jan 2020 – Dec 2021", "Self-service portal with position-based approval routing via AIF.", "HR request processing 70% faster"],
+      ["PT. E-T-A Indonesia", "Customs Portal Integration", "Feb 2020 – May 2021", "Web customs dashboard with real-time AIF integration.", "Customs report turnaround cut by 50%"],
+      ["PT. Madhani Talatah Nusantara", "HR & Payroll System", "Nov 2019 – Apr 2020", "HRM, Payroll and Absence modules with schedule and leave tracking.", "Payroll processing 40% faster"],
+      ["PT. E-T-A Indonesia", "ERP Support & Enhancement", "Jun 2019 – Feb 2024", "Long-term support and enhancements across HRM, Payroll and Production.", "15+ custom SSRS reports delivered"],
+      ["PT. Indo Asia Tirta Manunggal", "ERP Implementation & Migration", "Dec 2018 – Jun 2019", "Upgraded Accounting, Trade and Indonesian Tax modules with SSRS financial reports.", "Reporting errors down 40%"],
+      ["PT. E-T-A Indonesia", "ERP Implementation", "Mar 2018 – May 2018", "HRM, Payroll and Production modules with custom SSRS reports.", "Payroll accuracy up 30%"],
+      ["PT. Mitra Pinasthika Mustika (MPM) Rent", "ERP Implementation", "Feb 2018 – Apr 2018", "Accounting, Logistics, Fleet Management and Travel Expense with SSRS dashboards.", "Data entry time down 45%"],
+      ["Sarulla Operation Ltd.", "ERP for Budgeting", "Jan 2018 – Feb 2018", "Customized Budgeting module with dynamic SSRS budget reports.", "Budgeting cycle 35% shorter"],
+      ["PT. Wiharta Prametal", "ERP Support & Re-Go Live", "Jul 2017 – Jan 2019", "Re-implemented and stabilized the Trade & Logistics module.", "System errors down 70%"]
+    ],
+    odoo: [
+      ["Koperasi Jasa Gunung Madu", "ERP Implementation", "Oct 2024 – Jan 2025", "Odoo 13 Trade, Finance, Point of Sales, Simpan Pinjam, Assets and Indonesian Tax.", "Financial closing 40% faster; go-live in 4 months"],
+      ["PT. Multisari Indoprima", "ERP Implementation & Migration", "Sep 2021 – May 2023", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax with customized workflows.", "Closing 40% faster across 3 business units"],
+      ["PT. Driyorejo Kencana Permai", "ERP Implementation", "Aug 2021 – Dec 2021", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax modules.", "Financial closing 40% faster"],
+      ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Odoo and Dynamics NAV 2015.", "Sales order processing 50% faster"]
+    ],
+    epc: []
   };
 
   function initPlatforms() {
@@ -930,6 +1047,10 @@
     const countEl = document.getElementById("platCount");
     const filterBtns = document.querySelectorAll(".plat-filter button");
     let openKey = null;
+    cards.forEach((card) => {
+      const n = (PLATFORM_PROJECTS[card.dataset.key] || []).length;
+      if (n) card.querySelector(".plat-more").firstChild.textContent = `Where I've used it · ${n} projects `;
+    });
 
     const close = (focusBack) => {
       if (!openKey) return;
@@ -953,23 +1074,38 @@
       const d = document.createElement("p");
       d.className = "pp-desc";
       d.textContent = card.querySelector("p:not(.plat-tech)").textContent;
-      const label = document.createElement("p");
-      label.className = "arch-tech-label";
-      label.textContent = "Where I've used it";
-      const ul = document.createElement("ul");
-      ul.className = "pp-used";
-      (PLATFORM_USE[key] || []).forEach(([who, when, what]) => {
-        const li = document.createElement("li");
-        const b = document.createElement("b");
-        b.textContent = who;
-        li.append(b, document.createTextNode(` · ${when} — ${what}`));
+      const mk = (tag, cls, text) => {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text != null) el.textContent = text;
+        return el;
+      };
+      const roleLabel = mk("p", "arch-tech-label", "Roles");
+      const ul = mk("ul", "pp-used");
+      (PLATFORM_ROLES[key] || []).forEach(([who, when, what]) => {
+        const li = mk("li");
+        li.append(mk("b", null, who), document.createTextNode(` · ${when} — ${what}`));
         ul.appendChild(li);
       });
-      body.append(h, d, label, ul);
+      body.append(h, d, roleLabel, ul);
+      const projects = PLATFORM_PROJECTS[key] || [];
+      if (projects.length) {
+        body.append(mk("p", "arch-tech-label", `Projects (${projects.length})`));
+        const grid = mk("ul", "pp-projects");
+        projects.forEach(([client, name, period, what, result]) => {
+          const li = mk("li");
+          const top = mk("div", "pp-top");
+          top.append(mk("b", null, client), mk("span", "pp-period", period));
+          li.append(top, mk("p", "pp-name", name), mk("p", "pp-what", what), mk("p", "pp-result", result));
+          grid.appendChild(li);
+        });
+        body.append(grid);
+      }
+      body.append(mk("p", "pp-source", "Project details from my LinkedIn profile."));
       panel.hidden = false;
       if (hasGsap() && !reduceMotion) {
         gsap.fromTo(panel, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" });
-        gsap.from(ul.children, { x: -10, autoAlpha: 0, duration: 0.4, stagger: 0.07, delay: 0.15 });
+        gsap.from(body.querySelectorAll("li"), { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.04, delay: 0.15 });
       }
       panel.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
       panel.focus({ preventScroll: true });
@@ -1015,7 +1151,15 @@
     if (reduceMotion) return;
     whenGsap(() => {
       // the timeline line draws itself as you scroll through the journey
-      gsap.fromTo(list, { "--tl": 0 }, { "--tl": 1, ease: "none", scrollTrigger: { trigger: list, start: "top 75%", end: "bottom 65%", scrub: 0.5 } });
+      motion.drawLine(list, "--tl", list);
+      list.querySelectorAll(".tl-item").forEach((item) => {
+        ScrollTrigger.create({
+          trigger: item, start: "top 65%",
+          onEnter: () => item.classList.add("is-reached"),
+          onLeaveBack: () => item.classList.remove("is-reached")
+        });
+        motion.stagger(item.querySelectorAll(".tl-period, .tl-body h3, .tl-role, .tl-note, .tl-toggle"), { trigger: item, y: 10, delay: 0.15 });
+      });
       list.querySelectorAll(".tl-logo").forEach((logo) => {
         gsap.from(logo, { scale: 0.5, rotate: -14, autoAlpha: 0, duration: 0.7, ease: "back.out(1.8)", scrollTrigger: { trigger: logo, start: "top 88%", once: true } });
       });
@@ -1029,6 +1173,100 @@
       entries.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting));
     }, { rootMargin: "120px 0px" });
     document.querySelectorAll(".section, .footer").forEach((s) => io.observe(s));
+  }
+
+  /* ---------------- 01 Hero multi-layer mouse parallax ---------------- */
+  // Background ~4px, ambient light ~16px, modules 6–10px each, dashboard ≤4°/6°.
+  // One rAF loop runs only while values are still easing.
+  function initHeroParallax() {
+    const hero = document.querySelector(".hero");
+    const visual = document.getElementById("heroVisual");
+    if (!hero || !visual || !finePointer || reduceMotion) return;
+    [8, 6, 10, 7].forEach((dz, i) => { const t = visual.querySelectorAll(".tile")[i]; if (t) t.style.setProperty("--dz", dz); });
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
+    // the background already has a GSAP scroll tween (yPercent), so its mouse offset uses GSAP x/y too
+    const bg = hero.querySelector(".sec-bg");
+    const bgX = hasGsap() ? gsap.quickSetter(bg, "x", "px") : null;
+    const bgY = hasGsap() ? gsap.quickSetter(bg, "y", "px") : null;
+    const loop = () => {
+      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+      hero.style.setProperty("--nx", cx.toFixed(3));
+      hero.style.setProperty("--ny", cy.toFixed(3));
+      visual.style.setProperty("--ry", `${(cx * 6).toFixed(2)}deg`);
+      visual.style.setProperty("--rx", `${(-cy * 4).toFixed(2)}deg`);
+      if (bgX) { bgX(-cx * 4); bgY(-cy * 3); }
+      raf = Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : 0;
+    };
+    hero.addEventListener("pointermove", (e) => {
+      if (!isDesktop()) return;
+      const r = hero.getBoundingClientRect();
+      tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1);
+      ty = clamp(((e.clientY - r.top) / Math.min(r.height, window.innerHeight)) * 2 - 1);
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+  }
+
+  /* ---------------- 08 Ambient particles ---------------- */
+  // A handful of CSS-animated points; none on phones, fewer on tablets.
+  function initAmbientParticles() {
+    if (reduceMotion || isMobile()) return;
+    const count = window.innerWidth <= 1100 ? 7 : 14;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    ["#about", "#ai-integration"].forEach((sel) => {
+      const sec = document.querySelector(sel);
+      if (!sec) return;
+      const box = document.createElement("div");
+      box.className = "amb";
+      box.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("i");
+        const s = rnd(1.5, 3.5);
+        p.style.cssText = `--l:${rnd(2, 98)}%;--t:${rnd(4, 90)}%;--s:${s}px;--o:${rnd(0.2, 0.55).toFixed(2)};--pz:${(s * 4).toFixed(1)};` +
+          `--dur:${rnd(MOTION.floating - 1.5, MOTION.floating + 1.5).toFixed(1)}s;--delay:${(-rnd(0, 6)).toFixed(1)}s;--fx:${rnd(-14, 14).toFixed(0)}px;--fy:${rnd(-18, 8).toFixed(0)}px`;
+        box.appendChild(p);
+      }
+      sec.querySelector(".sec-bg").after(box);
+    });
+  }
+
+  /* ---------------- 06 Magnetic CTAs ---------------- */
+  function initMagnetic() {
+    if (!finePointer || reduceMotion || !hasGsap()) return;
+    const targets = document.querySelectorAll(".btn-primary, .nav-cta, .hero-cta .btn, .proj-toggle");
+    targets.forEach((el) => {
+      const max = el.classList.contains("proj-toggle") ? 4 : 8;
+      const to = (x, y, i) => gsap.to(el, { "--mgx": `${x}px`, "--mgy": `${y}px`, "--mgi": `${i}px`, duration: MOTION.cardHover + 0.1, ease: MOTION.ease.standard, overwrite: "auto" });
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        to((dx * max).toFixed(1), (dy * max * 0.6).toFixed(1), (3 + dx * 2).toFixed(1));
+      });
+      el.addEventListener("pointerleave", () => to(0, 0, 0));
+    });
+  }
+
+  /* ---------------- 07 Section cursor spotlight ---------------- */
+  function initSectionSpotlight() {
+    if (!finePointer || reduceMotion) return;
+    ["#about", "#architecture", "#expertise", "#ai-integration"].forEach((sel) => {
+      const sec = document.querySelector(sel);
+      if (!sec) return;
+      const spot = document.createElement("div");
+      spot.className = "sec-spot";
+      spot.setAttribute("aria-hidden", "true");
+      sec.querySelector(".sec-bg").after(spot);
+      let raf = 0, x = 0, y = 0;
+      sec.addEventListener("pointermove", (e) => {
+        const r = sec.getBoundingClientRect();
+        x = e.clientX - r.left; y = e.clientY - r.top;
+        if (!raf) raf = requestAnimationFrame(() => { sec.style.setProperty("--sx", `${x}px`); sec.style.setProperty("--sy", `${y}px`); raf = 0; });
+      }, { passive: true });
+      sec.addEventListener("pointerenter", () => sec.classList.add("is-spot"));
+      sec.addEventListener("pointerleave", () => sec.classList.remove("is-spot"));
+    });
   }
 
   /* ---------------- helpers ---------------- */

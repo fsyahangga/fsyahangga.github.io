@@ -48,7 +48,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/backgrounds/01-hero-about.webp" type="image/webp">
-  <link rel="stylesheet" href="style.css?v=20261130-13" />
+  <link rel="stylesheet" href="style.css?v=20261201-2" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
   <link rel="apple-touch-icon" href="assets/favicon-192x192.png">
@@ -291,7 +291,9 @@
         <div class="seg arch-view" role="group" aria-label="Architecture view">
           <button type="button" data-view="exploded" aria-pressed="true">Exploded view</button>
           <button type="button" data-view="assembled" aria-pressed="false">Assembled view</button>
+          <button type="button" data-view="auto" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Auto demo</button>
         </div>
+        <p class="arch-caption" id="archCaption" aria-live="polite">Hover, tap or run the demo to see what each layer does.</p>
       </header>
 
       <div class="arch-stack" id="archStack" aria-hidden="true">
@@ -424,7 +426,7 @@
             <h4>Microsoft Dynamics 365 Business Central</h4>
             <p>Enterprise ERP solutions supporting financial management, operations, supply chain, and business process integration.</p>
             <ul class="tags"><li>AL Extensions</li><li>API</li><li>Dataverse</li></ul>
-            <p class="plat-tech"><span>Related</span> AL · REST API · Dataverse · D365 Sales · SSRS</p>
+            <p class="plat-tech"><span>Related</span> AL · REST API · Dataverse · D365 Sales · SSRS · SQL Server Report Builder · Dynamics NAV</p>
             <button class="plat-more" type="button" aria-controls="platPanel" aria-expanded="false">Where I've used it <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           </li>
           <li class="plat reveal" data-key="ax" data-cat="microsoft enterprise">
@@ -432,7 +434,7 @@
             <h4>Microsoft Dynamics AX</h4>
             <p>Enterprise-level ERP for large-scale manufacturing and distribution — customization, AIF integration and SSRS reporting.</p>
             <ul class="tags"><li>AX 2012</li><li>AIF</li><li>SSRS</li></ul>
-            <p class="plat-tech"><span>Related</span> X++ · AIF · SSRS · REST API</p>
+            <p class="plat-tech"><span>Related</span> X++ · AIF · SSRS · SQL Server · REST API</p>
             <button class="plat-more" type="button" aria-controls="platPanel" aria-expanded="false">Where I've used it <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           </li>
           <li class="plat reveal" data-key="odoo" data-cat="opensource">
@@ -440,7 +442,7 @@
             <h4>Odoo ERP</h4>
             <p>ERP implementation, customization, and business integration.</p>
             <ul class="tags"><li>Implementation</li><li>Customization</li></ul>
-            <p class="plat-tech"><span>Related</span> Module customization · Integration</p>
+            <p class="plat-tech"><span>Related</span> Odoo 13 · Python · PostgreSQL · REST API · XML</p>
             <button class="plat-more" type="button" aria-controls="platPanel" aria-expanded="false">Where I've used it <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           </li>
           <li class="plat reveal" data-key="epc" data-cat="enterprise">
@@ -485,17 +487,17 @@
 
       <div class="wf" id="workflow">
         <ol class="wf-track">
-          <li class="wf-step"><button class="wf-node" type="button" data-desc="A user, document or system event starts the process — for example a purchase request or a customer inquiry."><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg><span class="wf-label">Business Request</span></button></li>
+          <li class="wf-step"><button class="wf-node" type="button" data-desc="A user, document or system event starts the process — for example a purchase request or a customer inquiry."><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg><span class="wf-label">Business Request</span><span class="wf-status" aria-hidden="true"></span></button></li>
           <li class="wf-link" aria-hidden="true"><i></i><b><svg class="ico"><use href="#i-chevron"/></svg></b></li>
-          <li class="wf-step"><button class="wf-node" type="button" data-desc="AI interprets the input: classifying it, extracting key fields, summarizing, or suggesting the next action."><svg class="ico" aria-hidden="true"><use href="#i-ai"/></svg><span class="wf-label">AI Processing</span></button></li>
+          <li class="wf-step"><button class="wf-node" type="button" data-desc="AI interprets the input: classifying it, extracting key fields, summarizing, or suggesting the next action."><svg class="ico" aria-hidden="true"><use href="#i-ai"/></svg><span class="wf-label">AI Processing</span><span class="wf-status" aria-hidden="true"></span></button></li>
           <li class="wf-link" aria-hidden="true"><i></i><b><svg class="ico"><use href="#i-chevron"/></svg></b></li>
-          <li class="wf-step"><button class="wf-node" type="button" data-desc="The result is validated against approval matrices, policies and role-based access before anything is committed."><svg class="ico" aria-hidden="true"><use href="#i-process"/></svg><span class="wf-label">Business Rules</span></button></li>
+          <li class="wf-step"><button class="wf-node" type="button" data-desc="The result is validated against approval matrices, policies and role-based access before anything is committed."><svg class="ico" aria-hidden="true"><use href="#i-process"/></svg><span class="wf-label">Business Rules</span><span class="wf-status" aria-hidden="true"></span></button></li>
           <li class="wf-link" aria-hidden="true"><i></i><b><svg class="ico"><use href="#i-chevron"/></svg></b></li>
-          <li class="wf-step"><button class="wf-node" type="button" data-desc="Validated data is posted through APIs or web services into the ERP — D365 F&amp;O, Business Central, AX, Odoo or Epicor."><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg><span class="wf-label">ERP Integration</span></button></li>
+          <li class="wf-step"><button class="wf-node" type="button" data-desc="Validated data is posted through APIs or web services into the ERP — D365 F&amp;O, Business Central, AX, Odoo or Epicor."><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg><span class="wf-label">ERP Integration</span><span class="wf-status" aria-hidden="true"></span></button></li>
           <li class="wf-link" aria-hidden="true"><i></i><b><svg class="ico"><use href="#i-chevron"/></svg></b></li>
-          <li class="wf-step"><button class="wf-node" type="button" data-desc="Approved steps run automatically: document creation, notifications and workflow routing."><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span class="wf-label">Automated Execution</span></button></li>
+          <li class="wf-step"><button class="wf-node" type="button" data-desc="Approved steps run automatically: document creation, notifications and workflow routing."><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span class="wf-label">Automated Execution</span><span class="wf-status" aria-hidden="true"></span></button></li>
           <li class="wf-link" aria-hidden="true"><i></i><b><svg class="ico"><use href="#i-chevron"/></svg></b></li>
-          <li class="wf-step"><button class="wf-node" type="button" data-desc="Outcomes feed dashboards and reports so teams can monitor performance and decide faster."><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span class="wf-label">Analytics &amp; Insights</span></button></li>
+          <li class="wf-step"><button class="wf-node" type="button" data-desc="Outcomes feed dashboards and reports so teams can monitor performance and decide faster."><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span class="wf-label">Analytics &amp; Insights</span><span class="wf-status" aria-hidden="true"></span></button></li>
         </ol>
         <div class="wf-bus" aria-hidden="true"><i></i></div>
 
@@ -545,7 +547,7 @@
             <p>ERP implementation, customization, and integration across Business Central, D365 Sales, and external systems.</p>
             <ul class="tags"><li>Business Central</li><li>D365 Sales</li><li>Integration</li></ul>
             <button class="proj-toggle" type="button" aria-expanded="false" aria-controls="proj-1">Case study <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-            <ol class="proj-story" id="proj-1" hidden><li><span class="st-k">Problem</span><p>Required end-to-end ERP integration and compliance.</p></li><li><span class="st-k">Architecture</span><p>Business Central connected with D365 Sales and external systems, with Dataverse integration to CRM and reporting through SQL Server Report Builder.</p></li><li><span class="st-k">Implementation</span><p>Custom modules in AL and API integration. Tools: VS Code, GitHub, Postman, SQL Server Report Builder.</p></li><li><span class="st-k">Outcome</span><p>Reduced manual tasks by 60% and met compliance standards.</p></li></ol>
+            <ol class="proj-story" id="proj-1" hidden><li><span class="st-k">Business challenge</span><p>Required end-to-end ERP integration and compliance.</p></li><li><span class="st-k">Solution architecture</span><p>Business Central connected with D365 Sales and external systems, with Dataverse integration to CRM and reporting through SQL Server Report Builder.</p></li><li><span class="st-k">Implementation</span><p>Custom modules in AL and API integration. Tools: VS Code, GitHub, Postman, SQL Server Report Builder.</p></li><li><span class="st-k">Technologies</span><p>Business Central, AL, REST API, SSRS, D365 Sales, Dataverse</p></li><li><span class="st-k">Outcome</span><p>Reduced manual tasks by 60% and met compliance standards.</p></li></ol>
           </div>
         </article>
 
@@ -562,7 +564,7 @@
             <p>Dynamics AX 2012 implementation, AIF, reporting (SSRS), and REST API integration.</p>
             <ul class="tags"><li>Dynamics AX 2012</li><li>AIF</li><li>SSRS</li><li>REST API</li></ul>
             <button class="proj-toggle" type="button" aria-expanded="false" aria-controls="proj-2">Case study <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-            <ol class="proj-story" id="proj-2" hidden><li><span class="st-k">Problem</span><p>Manual HR processes and slow approvals. Complicated bureaucracy.</p></li><li><span class="st-k">Architecture</span><p>Dynamics AX 2012 with AIF services, REST API integration and SSRS reporting.</p></li><li><span class="st-k">Implementation</span><p>Employee Self Service portal with dynamic approval routing — X++ programming, AIF XML, workflow routing and API debugging in Visual Studio and Postman.</p></li><li><span class="st-k">Outcome</span><p>Reduced HR workload by 70%.</p></li></ol>
+            <ol class="proj-story" id="proj-2" hidden><li><span class="st-k">Business challenge</span><p>Manual HR processes and slow approvals. Complicated bureaucracy.</p></li><li><span class="st-k">Solution architecture</span><p>Dynamics AX 2012 with AIF services, REST API integration and SSRS reporting.</p></li><li><span class="st-k">Implementation</span><p>Employee Self Service portal with dynamic approval routing — X++ programming, AIF XML, workflow routing and API debugging in Visual Studio and Postman.</p></li><li><span class="st-k">Technologies</span><p>Dynamics AX 2012, X++, AIF, SSRS, REST API</p></li><li><span class="st-k">Outcome</span><p>Reduced HR workload by 70%.</p></li></ol>
           </div>
         </article>
 
@@ -579,7 +581,7 @@
             <p>System implementation using Accurate.id and support for cloud migration.</p>
             <ul class="tags"><li>Accurate.id</li><li>Cloud Migration</li></ul>
             <button class="proj-toggle" type="button" aria-expanded="false" aria-controls="proj-3">Case study <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-            <ol class="proj-story" id="proj-3" hidden><li><span class="st-k">Problem</span><p>Zero-downtime ERP migration.</p></li><li><span class="st-k">Architecture</span><p>Accurate.id moved to the cloud on Google Cloud Platform.</p></li><li><span class="st-k">Implementation</span><p>SQL scripting, backup &amp; restore and downtime mitigation, verified with Postman.</p></li><li><span class="st-k">Outcome</span><p>Seamless cloud shift with 100% data integrity and 0-hour downtime.</p></li></ol>
+            <ol class="proj-story" id="proj-3" hidden><li><span class="st-k">Business challenge</span><p>Zero-downtime ERP migration.</p></li><li><span class="st-k">Solution architecture</span><p>Accurate.id moved to the cloud on Google Cloud Platform.</p></li><li><span class="st-k">Implementation</span><p>SQL scripting, backup &amp; restore and downtime mitigation, verified with Postman.</p></li><li><span class="st-k">Technologies</span><p>Accurate.id, Google Cloud Platform, SQL, Postman</p></li><li><span class="st-k">Outcome</span><p>Seamless cloud shift with 100% data integrity and 0-hour downtime.</p></li></ol>
           </div>
         </article>
       </div>
@@ -816,6 +818,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="main.js?v=20261130-10" defer></script>
+  <script src="main.js?v=20261201-3" defer></script>
 </body>
 </html>
