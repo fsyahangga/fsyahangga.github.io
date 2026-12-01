@@ -1341,6 +1341,82 @@ button { font: inherit; color: inherit; }
 }
 @keyframes ambFloat { to { transform: translate3d(var(--fx), var(--fy), 0); opacity: calc(var(--o) * .45); } }
 
+/* =====================================================================
+   AUDIT ADDITIONS: case studies, comparison, inquiry
+   ===================================================================== */
+.jour-note { margin-top: 18px; font-size: .84rem; color: var(--text-3); font-style: italic; max-width: 46ch; }
+
+/* case-study dialog */
+html:has(dialog.cs[open]) { overflow: hidden; }
+dialog.cs {
+  width: min(880px, calc(100% - 32px)); max-height: min(88vh, 900px); padding: 0; border-radius: 22px;
+  border: 1px solid rgba(75, 201, 232, .35); background: linear-gradient(170deg, #13223c, #0b1324); color: var(--text);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9);
+}
+dialog.cs[open] { animation: csIn var(--t-reveal) var(--ease); }
+dialog.cs::backdrop { background: rgba(5, 10, 20, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@keyframes csIn { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+.cs-inner { position: relative; padding: clamp(22px, 4vw, 40px); }
+.cs-close { position: sticky; top: 0; float: right; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; border: 1px solid rgba(140, 190, 250, .3); background: rgba(11, 18, 32, .85); color: var(--text-2); cursor: pointer; z-index: 2; }
+.cs-close:hover { color: var(--text); border-color: rgba(75, 201, 232, .6); }
+.cs-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; }
+.cs-meta { margin-top: 8px; color: var(--text-2); font-size: .9rem; }
+.cs-sec { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-soft); }
+.cs-sec h3 { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+.cs-sec p { margin-top: 8px; color: var(--text-2); }
+.cs-sec ul { margin-top: 8px; display: grid; gap: 6px; }
+.cs-sec li { position: relative; padding-left: 20px; color: var(--text-2); }
+.cs-sec li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+.cs-sec:last-of-type li { color: #a9f0c9; }
+.cs-sec:last-of-type li::before { background: #3ccf8e; }
+.cs-diagram { margin-top: 14px; display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 2px 8px; }
+.cs-node { flex: 1 1 0; min-width: 130px; padding: 14px; border-radius: 12px; border: 1px solid rgba(75, 201, 232, .4); background: rgba(37, 133, 232, .1); text-align: center; }
+.cs-node b { display: block; font-size: .9rem; }
+.cs-node small { display: block; margin-top: 4px; font-size: .74rem; color: var(--text-3); }
+.cs-link { flex: 0 0 auto; min-width: 86px; display: grid; place-items: center; position: relative; padding: 0 6px; }
+.cs-link::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.cs-link span { position: relative; padding: 3px 8px; border-radius: 99px; font-size: .68rem; font-weight: 600; color: var(--cyan); background: #0f1d34; border: 1px solid rgba(75, 201, 232, .4); white-space: nowrap; }
+.cs-source { margin-top: 26px; font-size: .76rem; color: var(--text-3); }
+
+/* platform comparison */
+.plat-compare { margin-top: 22px; border-radius: 14px; border: 1px solid rgba(140, 190, 250, .2); background: rgba(11, 18, 32, .55); }
+.plat-compare summary { cursor: pointer; padding: 14px 18px; font-weight: 600; font-size: .9rem; color: var(--cyan); list-style: none; display: flex; align-items: center; gap: 8px; }
+.plat-compare summary::-webkit-details-marker { display: none; }
+.plat-compare summary::before { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(75, 201, 232, .5); font-weight: 700; }
+.plat-compare[open] summary::before { content: "−"; }
+.table-wrap { overflow-x: auto; padding: 0 18px 18px; }
+.plat-compare table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .86rem; }
+.plat-compare th, .plat-compare td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+.plat-compare thead th { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.plat-compare tbody th { color: var(--text); font-weight: 600; }
+.plat-compare td { color: var(--text-2); }
+
+/* project inquiry form */
+.inquiry { margin-top: 22px; padding: clamp(22px, 3.6vw, 40px); border-radius: 24px; border: 1px solid rgba(140, 190, 250, .22); background: rgba(13, 22, 38, .85); }
+.inq-head h3 { font-size: 1.25rem; }
+.inq-head p { margin-top: 6px; font-size: .86rem; color: var(--text-3); }
+.inq-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.inq-grid label { display: grid; gap: 6px; font-size: .8rem; font-weight: 600; color: var(--text-2); }
+.inq-wide { grid-column: 1 / -1; }
+.inq-grid input, .inq-grid select, .inq-grid textarea {
+  width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 10px; font: 400 .95rem/1.4 var(--font-body);
+  color: var(--text); background: #0b1324; border: 1px solid rgba(140, 190, 250, .28);
+  transition: border-color var(--t-hover) var(--ease), box-shadow var(--t-hover) var(--ease);
+}
+.inq-grid textarea { resize: vertical; min-height: 110px; }
+.inq-grid input:focus, .inq-grid select:focus, .inq-grid textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(75, 201, 232, .2); }
+.inq-grid [aria-invalid="true"] { border-color: #f07178; }
+.inq-error { margin-top: 12px; color: #ff9aa2; font-size: .86rem; }
+.inq-error[hidden] { display: none; }
+.inq-actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 680px) {
+  .inq-grid { grid-template-columns: 1fr; }
+  .inq-actions .btn { flex: 1 1 100%; }
+  .cs-diagram { flex-direction: column; }
+  .cs-link { min-height: 40px; }
+  .cs-link::before { left: 50%; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: linear-gradient(var(--blue), var(--cyan)); }
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

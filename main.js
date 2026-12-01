@@ -67,6 +67,7 @@
     initMagnetic();
     initSectionSpotlight();
     initProjects();
+    initInquiry();
     initClientMarquee();
     initAdSlot();
   });
@@ -628,25 +629,47 @@
 
   /* ---------------- Projects ---------------- */
   function initProjects() {
-    document.querySelectorAll(".proj-toggle").forEach((btn) => {
-      const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    // case studies open in native modal dialogs (focus trap, Esc and focus return are built in)
+    document.querySelectorAll(".proj-toggle[data-dialog]").forEach((btn) => {
+      const dlg = document.getElementById(btn.dataset.dialog);
+      if (!dlg || typeof dlg.showModal !== "function") return;
+      dlg.addEventListener("close", () => btn.focus({ preventScroll: true }));
       btn.addEventListener("click", () => {
-        const open = btn.getAttribute("aria-expanded") !== "true";
-        btn.setAttribute("aria-expanded", String(open));
-        btn.firstChild.textContent = open ? "Hide case study " : "Case study ";
-        const animate = hasGsap() && !reduceMotion;
-        if (open) {
-          panel.hidden = false;
-          if (animate) {
-            gsap.fromTo(panel, { height: 0, autoAlpha: 0 }, { height: "auto", autoAlpha: 1, duration: MOTION.sectionReveal, ease: MOTION.ease.smooth, clearProps: "height" });
-            gsap.from(panel.children, { x: -10, autoAlpha: 0, duration: MOTION.pageEntrance, stagger: MOTION.stagger, delay: 0.15, ease: MOTION.ease.standard });
-          }
-        } else if (animate) {
-          gsap.to(panel, { height: 0, autoAlpha: 0, duration: MOTION.cardHover + 0.15, ease: MOTION.ease.standard, onComplete: () => { panel.hidden = true; gsap.set(panel, { clearProps: "height,opacity,visibility" }); } });
-        } else {
-          panel.hidden = true;
-        }
+        dlg.showModal();
+        dlg.scrollTop = 0;
+        if (hasGsap() && !reduceMotion) motion.stagger(dlg.querySelectorAll(".cs-sec"), { y: 14, duration: MOTION.pageEntrance });
       });
+    });
+    document.querySelectorAll("dialog.cs").forEach((dlg) => {
+      dlg.querySelector(".cs-close").addEventListener("click", () => dlg.close());
+      // click on the backdrop (outside the content box) closes
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    });
+  }
+
+  // Project inquiry: composes an email or WhatsApp message; nothing is sent to a server.
+  function initInquiry() {
+    const form = document.getElementById("inquiry");
+    if (!form) return;
+    const err = document.getElementById("inqError");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const name = (f.get("name") || "").toString().trim();
+      const msg = (f.get("message") || "").toString().trim();
+      form.name.setAttribute("aria-invalid", String(!name));
+      form.message.setAttribute("aria-invalid", String(!msg));
+      if (!name || !msg) { err.hidden = false; (name ? form.message : form.name).focus(); return; }
+      err.hidden = true;
+      const company = (f.get("company") || "").toString().trim();
+      const subject = `Project inquiry — ${f.get("topic")} (${f.get("platform")})`;
+      const body = [`Name: ${name}`, company ? `Company: ${company}` : null, `ERP platform: ${f.get("platform")}`, `Topic: ${f.get("topic")}`, "", msg].filter((x) => x !== null).join("\n");
+      const via = e.submitter ? e.submitter.value : "email";
+      if (via === "whatsapp") {
+        window.open(`https://wa.me/6285707726256?text=${encodeURIComponent(subject + "\n\n" + body)}`, "_blank", "noopener");
+      } else {
+        window.location.href = `mailto:firmansyah.angga@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
     });
   }
 
@@ -1013,27 +1036,27 @@
       ["Andifa Group", "ERP Support & Enhancement", "Aug 2023 – present", "Enhanced Project and Finance modules and integrated mobile workflows with the ERP.", "Improved cross-platform project visibility"],
       ["PT. Dinamika Megatama Citra", "ERP Implementation", "Apr 2020 – Jun 2021", "Trade, Finance and Indonesian Tax modules with a third-party weighbridge integration.", "Improved inventory accuracy by 30%"],
       ["PT. Wirapetro Plastindo", "ERP Implementation", "Oct 2019 – Mar 2020", "Customized Customs (Bea Cukai), Trade and Finance modules with advanced financial reports.", "Reduced manual reporting by 60%"],
-      ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Dynamics NAV 2015 and Odoo.", "Sales order processing 50% faster"],
-      ["PT. Longhi Group International", "ERP Implementation", "Aug 2019 – Dec 2019", "Customized Trade, Logistics and Finance modules and adjusted workflows.", "10+ custom reports; manual entry down 30%"]
+      ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Dynamics NAV 2015 and Odoo.", "Accelerated sales order processing by 50%"],
+      ["PT. Longhi Group International", "ERP Implementation", "Aug 2019 – Dec 2019", "Customized Trade, Logistics and Finance modules and adjusted workflows.", "Delivered 10+ custom reports; reduced manual entry tasks by 30%"]
     ],
     ax: [
       ["PT. Pemuka Sakti Manis Indah", "Chart of Accounts Restructuring", "Nov 2023 – Jan 2024", "Restructured the chart of accounts and customized SSRS reports.", "Better budget control and audit trail"],
-      ["PT. Gunung Madu Plantations", "Chart of Accounts Restructuring", "Nov 2023 – Jan 2024", "Rebuilt the account structure and SSRS reports across all modules.", "Month-end close 30% faster"],
-      ["Terminal Petikemas Surabaya", "Employee Self Service System", "Jan 2020 – Dec 2021", "Self-service portal with position-based approval routing via AIF.", "HR request processing 70% faster"],
-      ["PT. E-T-A Indonesia", "Customs Portal Integration", "Feb 2020 – May 2021", "Web customs dashboard with real-time AIF integration.", "Customs report turnaround cut by 50%"],
-      ["PT. Madhani Talatah Nusantara", "HR & Payroll System", "Nov 2019 – Apr 2020", "HRM, Payroll and Absence modules with schedule and leave tracking.", "Payroll processing 40% faster"],
-      ["PT. E-T-A Indonesia", "ERP Support & Enhancement", "Jun 2019 – Feb 2024", "Long-term support and enhancements across HRM, Payroll and Production.", "15+ custom SSRS reports delivered"],
-      ["PT. Indo Asia Tirta Manunggal", "ERP Implementation & Migration", "Dec 2018 – Jun 2019", "Upgraded Accounting, Trade and Indonesian Tax modules with SSRS financial reports.", "Reporting errors down 40%"],
-      ["PT. E-T-A Indonesia", "ERP Implementation", "Mar 2018 – May 2018", "HRM, Payroll and Production modules with custom SSRS reports.", "Payroll accuracy up 30%"],
-      ["PT. Mitra Pinasthika Mustika (MPM) Rent", "ERP Implementation", "Feb 2018 – Apr 2018", "Accounting, Logistics, Fleet Management and Travel Expense with SSRS dashboards.", "Data entry time down 45%"],
-      ["Sarulla Operation Ltd.", "ERP for Budgeting", "Jan 2018 – Feb 2018", "Customized Budgeting module with dynamic SSRS budget reports.", "Budgeting cycle 35% shorter"],
-      ["PT. Wiharta Prametal", "ERP Support & Re-Go Live", "Jul 2017 – Jan 2019", "Re-implemented and stabilized the Trade & Logistics module.", "System errors down 70%"]
+      ["PT. Gunung Madu Plantations", "Chart of Accounts Restructuring", "Nov 2023 – Jan 2024", "Rebuilt the account structure and SSRS reports across all modules.", "Reduced month-end close time by 30%"],
+      ["Terminal Petikemas Surabaya", "Employee Self Service System", "Jan 2020 – Dec 2021", "Self-service portal with position-based approval routing via AIF.", "Reduced HR request processing time by 70%"],
+      ["PT. E-T-A Indonesia", "Customs Portal Integration", "Feb 2020 – May 2021", "Web customs dashboard with real-time AIF integration.", "Reduced customs report turnaround time by 50%"],
+      ["PT. Madhani Talatah Nusantara", "HR & Payroll System", "Nov 2019 – Apr 2020", "HRM, Payroll and Absence modules with schedule and leave tracking.", "Reduced payroll processing time by 40%"],
+      ["PT. E-T-A Indonesia", "ERP Support & Enhancement", "Jun 2019 – Feb 2024", "Long-term support and enhancements across HRM, Payroll and Production.", "Deployed 15+ custom SSRS reports"],
+      ["PT. Indo Asia Tirta Manunggal", "ERP Implementation & Migration", "Dec 2018 – Jun 2019", "Upgraded Accounting, Trade and Indonesian Tax modules with SSRS financial reports.", "Reduced reporting errors by 40%"],
+      ["PT. E-T-A Indonesia", "ERP Implementation", "Mar 2018 – May 2018", "HRM, Payroll and Production modules with custom SSRS reports.", "Improved payroll accuracy by 30%"],
+      ["PT. Mitra Pinasthika Mustika (MPM) Rent", "ERP Implementation", "Feb 2018 – Apr 2018", "Accounting, Logistics, Fleet Management and Travel Expense with SSRS dashboards.", "Reduced operational data entry time by 45%"],
+      ["Sarulla Operation Ltd.", "ERP for Budgeting", "Jan 2018 – Feb 2018", "Customized Budgeting module with dynamic SSRS budget reports.", "Reduced budgeting cycle time by 35%"],
+      ["PT. Wiharta Prametal", "ERP Support & Re-Go Live", "Jul 2017 – Jan 2019", "Re-implemented and stabilized the Trade & Logistics module.", "Reduced system errors by 70% post re-launch"]
     ],
     odoo: [
-      ["Koperasi Jasa Gunung Madu", "ERP Implementation", "Oct 2024 – Jan 2025", "Odoo 13 Trade, Finance, Point of Sales, Simpan Pinjam, Assets and Indonesian Tax.", "Financial closing 40% faster; go-live in 4 months"],
-      ["PT. Multisari Indoprima", "ERP Implementation & Migration", "Sep 2021 – May 2023", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax with customized workflows.", "Closing 40% faster across 3 business units"],
-      ["PT. Driyorejo Kencana Permai", "ERP Implementation", "Aug 2021 – Dec 2021", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax modules.", "Financial closing 40% faster"],
-      ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Odoo and Dynamics NAV 2015.", "Sales order processing 50% faster"]
+      ["Koperasi Jasa Gunung Madu", "ERP Implementation", "Oct 2024 – Jan 2025", "Odoo 13 Trade, Finance, Point of Sales, Simpan Pinjam, Assets and Indonesian Tax.", "Reduced financial closing time by 40%; go-live within 4 months"],
+      ["PT. Multisari Indoprima", "ERP Implementation & Migration", "Sep 2021 – May 2023", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax with customized workflows.", "Reduced financial closing time by 40%"],
+      ["PT. Driyorejo Kencana Permai", "ERP Implementation", "Aug 2021 – Dec 2021", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax modules.", "Reduced financial closing time by 40%"],
+      ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Odoo and Dynamics NAV 2015.", "Accelerated sales order processing by 50%"]
     ],
     epc: []
   };
