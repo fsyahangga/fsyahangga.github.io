@@ -68,6 +68,7 @@
     initSectionSpotlight();
     initProjects();
     initInquiry();
+    initTracking();
     initClientMarquee();
     initAdSlot();
   });
@@ -1290,6 +1291,49 @@
       sec.addEventListener("pointerenter", () => sec.classList.add("is-spot"));
       sec.addEventListener("pointerleave", () => sec.classList.remove("is-spot"));
     });
+  }
+
+  /* ---------------- Analytics: GTM dataLayer events ---------------- */
+  // Pushes conversion events for GTM. Never includes visitor-entered data (name, message).
+  function track(event, params) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({ event }, params));
+  }
+  function initTracking() {
+    const where = (el) => {
+      const s = el.closest("section, header, footer, dialog, form");
+      return s ? (s.id || s.className.split(" ")[0]) : "page";
+    };
+    const label = (el) => (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("a, button");
+      if (!el) return;
+      const href = el.getAttribute("href") || "";
+      const base = { cta_text: label(el), cta_location: where(el) };
+      if (el.dataset.track === "book_call") return track("book_call", { ...base, channel: "whatsapp" });
+      if (el.hasAttribute("download") || /\.pdf$/i.test(href)) return track("file_download", { ...base, file_name: href.split("/").pop() });
+      if (href.startsWith("mailto:")) return track("contact_click", { ...base, channel: "email" });
+      if (/wa\.me|whatsapp/.test(href)) return track("contact_click", { ...base, channel: "whatsapp" });
+      if (/linkedin\.com/.test(href)) return track("contact_click", { ...base, channel: "linkedin" });
+      if (/github\.com/.test(href)) return track("contact_click", { ...base, channel: "github" });
+      if (/blogspot\.com/.test(href)) return track("contact_click", { ...base, channel: "blog" });
+      if (el.matches(".proj-toggle[data-dialog]")) return track("case_study_open", { ...base, project: el.closest(".proj").querySelector("h3").textContent.trim() });
+      if (el.matches(".plat-more")) return track("platform_explore", { ...base, platform: el.closest(".plat").dataset.key });
+      if (el.matches(".mail-copy")) return track("copy_email", base);
+      if (el.matches(".btn, .nav-cta") && href.startsWith("#")) return track("cta_click", { ...base, cta_target: href });
+    }, true); // capture phase: still sees clicks whose handlers stop propagation
+    const form = document.getElementById("inquiry");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        if (!form.name.value.trim() || !form.message.value.trim()) return;
+        track("generate_lead", {
+          channel: e.submitter ? e.submitter.value : "email",
+          erp_platform: form.platform.value,
+          inquiry_topic: form.topic.value,
+          cta_location: "contact"
+        });
+      });
+    }
   }
 
   /* ---------------- helpers ---------------- */
