@@ -143,13 +143,28 @@
 
   function initScrollProgress() {
     const bar = document.getElementById("scrollProgressBar");
+    const toTop = document.getElementById("toTop");
     if (!bar) return;
     let ticking = false;
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
+      const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+      if (toTop) {
+        toTop.style.setProperty("--p", ratio.toFixed(3));
+        toTop.classList.toggle("is-visible", window.scrollY > window.innerHeight * 0.6);
+      }
       ticking = false;
     };
+    if (toTop) {
+      toTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+        // move keyboard focus back to the start of the page too
+        const brand = document.querySelector(".site-header .brand");
+        if (brand) brand.focus({ preventScroll: true });
+        if (window.dataLayer) window.dataLayer.push({ event: "back_to_top" });
+      });
+    }
     window.addEventListener("scroll", () => {
       if (!ticking) { requestAnimationFrame(update); ticking = true; }
     }, { passive: true });
@@ -1036,7 +1051,7 @@
       ["Wabi Systems (Australia)", "ERP Implementation", "Jan 2025 – Apr 2025", "Business Central with Trade, Projects and Australian Tax, custom SSRS reports and Dataverse integration with D365 Sales.", "Reduced manual reporting tasks by 60%"],
       ["Andifa Group", "ERP Support & Enhancement", "Aug 2023 – present", "Enhanced Project and Finance modules and integrated mobile workflows with the ERP.", "Improved cross-platform project visibility"],
       ["PT. Dinamika Megatama Citra", "ERP Implementation", "Apr 2020 – Jun 2021", "Trade, Finance and Indonesian Tax modules with a third-party weighbridge integration.", "Improved inventory accuracy by 30%"],
-      ["PT. Wirapetro Plastindo", "ERP Implementation", "Oct 2019 – Mar 2020", "Customized Customs (Bea Cukai), Trade and Finance modules with advanced financial reports.", "Reduced manual reporting by 60%"],
+      ["PT. Wirapetro Plastindo", "ERP Implementation", "Oct 2019 – Mar 2020", "Customized Customs, Trade and Finance modules with advanced financial reports.", "Reduced manual reporting by 60%"],
       ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Dynamics NAV 2015 and Odoo.", "Accelerated sales order processing by 50%"],
       ["PT. Longhi Group International", "ERP Implementation", "Aug 2019 – Dec 2019", "Customized Trade, Logistics and Finance modules and adjusted workflows.", "Delivered 10+ custom reports; reduced manual entry tasks by 30%"]
     ],
@@ -1054,7 +1069,7 @@
       ["PT. Wiharta Prametal", "ERP Support & Re-Go Live", "Jul 2017 – Jan 2019", "Re-implemented and stabilized the Trade & Logistics module.", "Reduced system errors by 70% post re-launch"]
     ],
     odoo: [
-      ["Koperasi Jasa Gunung Madu", "ERP Implementation", "Oct 2024 – Jan 2025", "Odoo 13 Trade, Finance, Point of Sales, Simpan Pinjam, Assets and Indonesian Tax.", "Reduced financial closing time by 40%; go-live within 4 months"],
+      ["Koperasi Jasa Gunung Madu", "ERP Implementation", "Oct 2024 – Jan 2025", "Odoo 13 Trade, Finance, Point of Sales, Savings & Loans, Assets and Indonesian Tax.", "Reduced financial closing time by 40%; go-live within 4 months"],
       ["PT. Multisari Indoprima", "ERP Implementation & Migration", "Sep 2021 – May 2023", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax with customized workflows.", "Reduced financial closing time by 40%"],
       ["PT. Driyorejo Kencana Permai", "ERP Implementation", "Aug 2021 – Dec 2021", "Odoo 13 Trade, Accounting, Asset and Indonesian Tax modules.", "Reduced financial closing time by 40%"],
       ["PT. Hasil Fastindo (KA-KOOL)", "Sales Visit App Integration", "Oct 2019 – Dec 2019", "Mobile sales-visit app integrated via API with Odoo and Dynamics NAV 2015.", "Accelerated sales order processing by 50%"]
